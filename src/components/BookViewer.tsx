@@ -33,6 +33,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
   const [note, setNote] = useState(''); // 내 생각 (선택)
   const [noteOpen, setNoteOpen] = useState(false);
   const [isPublic, setPublic] = useState(false);
+  const [onNewPage, setOnNewPage] = useState(true); // 문장 쪽에서 맨 끝의 빈 쪽을 보고 있나
   const [notePublic, setNotePublic] = useState(false);
   const [imgOk, setImgOk] = useState(true);
   const [editPeriod, setEditPeriod] = useState(false);
@@ -303,7 +304,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
       >
         <div className={`book ${stage} side-${side}`}>
           {/* 맨 아래: 오른쪽 페이지(글귀) */}
-          <div className={`page right ${quote || note ? 'writing' : ''}`}>
+          <div className={`page right ${quote || note ? 'writing' : ''} ${!readOnly ? (onNewPage ? 'noquotes' : 'viewing') : ''}`}>
             <h3>{readOnly ? '수집한 문장' : '문장 수집'}</h3>
             <QuotePager
               book={r}
@@ -314,6 +315,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
               shareable={showVisibility}
               bookPrivate={(r.visibility ?? 'private') === 'private'}
               onSwipeBack={() => setSide('info')}
+              onNewPage={setOnNewPage}
             />
             {!readOnly && (
               <div className="qadd">
@@ -372,7 +374,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
                       }
                     }}
                   />
-                  <button className="stamp" onClick={addQuote}>문장 수집</button>
+                  <button className="stamp" onClick={addQuote}>저장</button>
                 </div>
               </div>
             )}

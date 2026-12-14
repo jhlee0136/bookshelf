@@ -14,10 +14,11 @@ interface Props {
   shareable?: boolean; // 로그인 모드에서만 공개 토글
   bookPrivate?: boolean;
   onSwipeBack: () => void; // 첫 글귀에서 더 뒤로 넘기면 (휴대폰) 책 정보 쪽으로
+  onNewPage?: (isNew: boolean) => void; // 맨 끝의 빈 쪽(새 문장 쓰는 쪽)에 있는지 알린다
 }
 
 // 글귀를 한 쪽에 하나씩 보여 주고, 책장을 넘기듯 앞뒤로 넘겨 읽는다.
-export default function QuotePager({ book, quotes, readOnly, onDelete, onChange, shareable, bookPrivate, onSwipeBack }: Props) {
+export default function QuotePager({ book, quotes, readOnly, onDelete, onChange, shareable, bookPrivate, onSwipeBack, onNewPage }: Props) {
   const [editing, setEditing] = useState<string | null>(null); // 고치는 중인 문장
   const [draft, setDraft] = useState({ text: '', page: '', note: '' });
   const [index, setIndex] = useState(0);
@@ -35,14 +36,18 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
     count.current = quotes.length;
   }, [quotes.length]);
 
-  const i = Math.max(0, Math.min(index, quotes.length - 1));
+  // 문장을 더할 때는 맨 끝의 빈 쪽으로 넘겨서 쓴다 (읽기만 할 때는 빈 쪽이 없다)
+  const total = readOnly ? quotes.length : quotes.length + 1;
+  const i = Math.max(0, Math.min(index, total - 1));
   const q = quotes[i];
+  const onNew = !readOnly && i >= quotes.length;
+  useEffect(() => onNewPage?.(onNew), [onNew]); // eslint-disable-line react-hooks/exhaustive-deps
   const blocked = q && !q.isPublic ? publicBlock(q.text, quotes.filter((x) => x.id !== q.id)) : '';
   // 공개한 문장을 길게 고치면 비공개로 바뀐다
   const tooLong = !!q?.isPublic && draft.text.trim().length > PUBLIC_MAX_LEN && draft.text.trim() !== q.text;
 
   const go = (n: number) => {
-    if (n < 0 || n >= quotes.length) return;
+    if (n < 0 || n >= total) return;
     setDir(n > i ? 'next' : 'prev');
     setIndex(n);
   };
@@ -68,7 +73,7 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
         }}
       >
         {!q ? (
-          <p className="muted">아직 수집한 문장이 없습니다.</p>
+          readOnly ? <p className="muted">아직 수집한 문장이 없습니다.</p> : null
         ) : (
           <article key={q.id} className={`qleaf ${dir}`}>
             {editing === q.id ? (
@@ -162,11 +167,11 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
         )}
       </div>
       {sharing && q && <ShareCard line={{ text: q.text, page: q.page, title: book.title, author: book.author }} onClose={() => setSharing(false)} />}
-      {quotes.length > 1 && (
+      {total > 1 && (
         <div className="turner">
           <button onClick={() => go(i - 1)} disabled={i === 0} aria-label="이전 문장">‹</button>
-          <span aria-live="polite">{i + 1} / {quotes.length}</span>
-          <button onClick={() => go(i + 1)} disabled={i === quotes.length - 1} aria-label="다음 문장">›</button>
+          <span aria-live="polite">{onNew ? '새 문장 쓰기' : `${i + 1} / ${quotes.length}`}</span>
+          <button onClick={() => go(i + 1)} disabled={i === total - 1} aria-label={i === quotes.length - 1 ? '새 문장 쓰는 쪽' : '다음 문장'}>›</button>
         </div>
       )}
     </>
