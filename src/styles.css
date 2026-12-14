@@ -237,8 +237,10 @@ select { font: inherit; width: 100%; border: 1px solid var(--line); border-radiu
 .app { position: relative; z-index: 1; }
 
 /* 책장: 벽에 떠 있는 얇은 선반 하나 */
-.unit { position: relative; padding: 0; border: 0; background: none; box-shadow: none; }
-.unit .row { padding: var(--space-md) 120px 0 var(--space-xs); min-height: 220px; background: none; }
+/* 선반 한 칸의 좌우 여백. 책이 몇 권씩 한 줄에 들어갈지 계산하는 스크립트(Shelf.tsx)도 이 값을 읽는다 */
+.unit { --pad-l: 8px; --pad-r: 20px; --pad-r-last: 120px; position: relative; padding: 0; border: 0; background: none; box-shadow: none; }
+.unit .row { padding: var(--space-md) var(--pad-r) 0 var(--pad-l); min-height: 200px; background: none; }
+.unit .row.last { padding-right: var(--pad-r-last); }
 .unit .board { margin: 0; }
 .decor { position: absolute; right: 24px; bottom: 7px; width: 84px; pointer-events: none; filter: drop-shadow(0 6px 4px var(--k-4a3a2626)); }
 .decor svg { width: 100%; display: block; }
@@ -280,7 +282,7 @@ select { font: inherit; width: 100%; border: 1px solid var(--line); border-radiu
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(2) { border-right: 0; }
   .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .unit .row { padding-right: 20px; }
+  .unit { --pad-r-last: 20px; }
   .decor { display: none; }
 }
 
@@ -310,10 +312,10 @@ select { font: inherit; width: 100%; border: 1px solid var(--line); border-radiu
 .rcard:hover { box-shadow: 0 14px 28px -18px var(--k-3a30204d); transform: translateY(-2px); }
 .rtop { display: flex; align-items: center; gap: 10px; }
 .rbio { margin: 0; font-size: 13px; color: var(--color-ink-2); line-height: 1.6; }
-.mini { display: block; width: 100%; text-align: left; padding: 10px var(--space-sm) 0; border-radius: 3px; background: linear-gradient(var(--k-e7e0d3), var(--k-efe9de)); }
+.mini { display: block; width: 100%; text-align: left; padding: 10px var(--space-sm) 0; border-radius: 3px; background: none; }
 .minirow { display: flex; align-items: flex-end; gap: var(--space-3xs); min-height: 70px; }
 .minirow i { display: block; border-radius: 1px 1px 0 0; }
-.miniboard { display: block; height: 6px; margin: 0 calc(-1 * var(--space-sm)); background: linear-gradient(var(--k-e0c7a3), var(--oak-dark)); }
+.miniboard { display: block; height: 5px; margin: 0 calc(-1 * var(--space-sm)); border-radius: 3px; background: var(--shelf-wood); }
 .rfoot { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
 .rfoot b { color: var(--ink); font-weight: 600; }
 
@@ -684,7 +686,8 @@ textarea.ruled, .qrow input { border-radius: 0; }
   .seg.nomargin { margin: 0; flex: 1; }
   .shelves { gap: var(--space-xl); }
   .year .yr { font-size: 28px; }
-  .unit .row { padding: 14px var(--space-2xs) 0; }
+  .unit { --pad-l: 4px; --pad-r: 4px; --pad-r-last: 4px; }
+  .unit .row { padding-top: 14px; }
   .empty { padding: var(--space-2xl) 0; }
   .exh { font-size: 22px; margin-bottom: var(--space-md); word-break: keep-all; }
 

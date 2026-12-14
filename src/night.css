@@ -80,14 +80,13 @@
   background: url('./lamp.svg') center bottom / contain no-repeat;
   pointer-events: none;
 }
-[data-theme='night'] .shelves .year:first-child .unit .row { padding-right: 110px; }
+[data-theme='night'] .shelves .year:first-child .unit { --pad-r-last: 110px; }
 /* 갓 아래에서 퍼지는 빛. 책 위에도 얹히지만 누르기는 막지 않는다 */
 [data-theme='night'] .unit::after, [data-theme='night'] .lshelf::after {
   content: ''; position: absolute; inset: 0 0 7px; z-index: 2; pointer-events: none;
   background: radial-gradient(ellipse 80% 90% at calc(100% - 54px) calc(100% - 70px), rgba(var(--lamp), .24), rgba(var(--lamp), .07) 50%, transparent 78%);
 }
 [data-theme='night'] .unit { background: none; box-shadow: none; }
-[data-theme='night'] .mini { background: radial-gradient(ellipse 80% 120% at 80% 0%, rgba(var(--lamp), .35), transparent 75%), var(--k-2a1a13); }
 
 /* 첫 화면의 예시 책장 */
 .lshelf { position: relative; }

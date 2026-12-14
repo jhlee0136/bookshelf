@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { Reading } from '../types';
 import { KDC_CLASSES, isDone, spineStyle, yearLabel, yearOf } from '../lib';
 import Decor from './Decor';
@@ -41,6 +41,82 @@ function group(items: Reading[], mode: Mode): Group[] {
   return groups
     .filter((g) => g.books.length)
     .map((g) => ({ ...g, books: g.books.sort((a, b) => a.startDate.localeCompare(b.startDate)) }));
+}
+
+// 책이 많으면 한 줄에 들어가는 만큼씩 끊어, 줄마다 선반을 하나씩 깐다
+function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
+  const css = getComputedStyle(unit);
+  const num = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
+  const gap = 2; // .row 의 책 사이 간격
+  const room = (last: boolean) => unit.clientWidth - num('--pad-l') - num(last ? '--pad-r-last' : '--pad-r');
+  const rows: Reading[][] = [[]];
+  let used = 0;
+  for (const r of books) {
+    const w = spineStyle(r).width;
+    const cur = rows[rows.length - 1];
+    if (cur.length && used + gap + w > room(false)) {
+      rows.push([r]);
+      used = w;
+    } else {
+      cur.push(r);
+      used += (cur.length > 1 ? gap : 0) + w;
+    }
+  }
+  // 마지막 줄은 옆에 놓는 소품(램프, 화분)이 있어 더 좁다
+  const width = (list: Reading[]) => list.reduce((s, r) => s + spineStyle(r).width, 0) + gap * Math.max(0, list.length - 1);
+  while (rows[rows.length - 1].length > 1 && width(rows[rows.length - 1]) > room(true)) {
+    const last = rows[rows.length - 1];
+    rows.push([last.pop()!]);
+  }
+  return rows;
+}
+
+function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; onOpen: (id: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [rows, setRows] = useState<Reading[][]>([books]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      const next = splitRows(books, el);
+      setRows((old) => (old.length === next.length && old.every((row, i) => row.length === next[i].length && row.every((r, j) => r === next[i][j])) ? old : next));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [books]);
+  return (
+    <div className="unit" ref={ref}>
+      <Decor n={index} />
+      {rows.map((row, i) => (
+        <div key={i} className={`shelfrow ${i === rows.length - 1 ? 'last' : ''}`}>
+          <div className={`row ${i === rows.length - 1 ? 'last' : ''}`}>
+            {row.map((r) => {
+              const s = spineStyle(r);
+              return (
+                <span key={r.id} className="slot">
+                  <button
+                    className={`spine ${isDone(r) ? '' : 'reading'}`}
+                    data-v={s.variant}
+                    style={{ backgroundColor: s.color, color: s.ink, width: s.width, height: s.height }}
+                    onClick={() => onOpen(r.id)}
+                    title={`${r.title} — ${r.author}`}
+                  >
+                    <span className="t">{r.title}</span>
+                    <span className="a">{r.author.split(',')[0]}</span>
+                    {r.kdc && <span className="sticker">{r.kdc}</span>}
+                    {!isDone(r) && <i className="ribbon" />}
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+          <div className="board" />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
@@ -105,31 +181,7 @@ export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
                   {g.books.length}권{pages > 0 && `, ${pages.toLocaleString()}쪽`}
                 </small>
               </h2>
-              <div className="unit">
-              <Decor n={gi} />
-              <div className="row">
-                {g.books.map((r) => {
-                  const s = spineStyle(r);
-                  return (
-                    <span key={r.id} className="slot">
-                    <button
-                      className={`spine ${isDone(r) ? '' : 'reading'}`}
-                      data-v={s.variant}
-                      style={{ backgroundColor: s.color, color: s.ink, width: s.width, height: s.height }}
-                      onClick={() => onOpen(r.id)}
-                      title={`${r.title} — ${r.author}`}
-                    >
-                      <span className="t">{r.title}</span>
-                      <span className="a">{r.author.split(',')[0]}</span>
-                      {r.kdc && <span className="sticker">{r.kdc}</span>}
-                      {!isDone(r) && <i className="ribbon" />}
-                    </button>
-                    </span>
-                  );
-                })}
-              </div>
-              <div className="board" />
-              </div>
+              <ShelfUnit books={g.books} index={gi} onOpen={onOpen} />
             </section>
           );
         })}
