@@ -1340,3 +1340,4 @@ main > .today + .install { margin-top: 18px; }
 .page.right.viewing .qadd { display: none; }
 /* 감상 칸은 별점 같은 책 정보 글씨와 같은 크기로. 글꼴은 그대로 */
 .memo textarea.ruled, .review { font-size: .9em; }
+.page.right.noquotes .turner { order: 1; margin-bottom: 0; } /* 화살표는 문장 쪽과 같이 아래쪽에 */
