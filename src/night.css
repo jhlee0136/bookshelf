@@ -3,7 +3,7 @@
    낮은 styles.css 그대로. 밤은 짙은 청회색 서재, 마호가니 책장 위에 초록 갓 은행원 램프를 켠 모습
    ===================================================================== */
 .themebtn { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 10px; }
-.themebtn:hover { background: #8884; }
+.themebtn:hover { background: var(--k-8884); }
 .lhead { display: flex; align-items: center; justify-content: space-between; }
 
 @media (max-width: 720px) {
@@ -35,43 +35,43 @@
 }
 :root[data-theme='night'] body { background-image: radial-gradient(ellipse 90% 520px at 70% 0%, rgba(var(--lamp), .09), transparent 70%); }
 
-[data-theme='night'] input, [data-theme='night'] textarea, [data-theme='night'] select { background-color: #1a2125; border-color: #44525a; color: var(--ink); }
+[data-theme='night'] input, [data-theme='night'] textarea, [data-theme='night'] select { background-color: var(--k-1a2125); border-color: var(--k-44525a); color: var(--ink); }
 [data-theme='night'] .search input, [data-theme='night'] .idfield input, [data-theme='night'] textarea.ruled,
 [data-theme='night'] .qrow input, [data-theme='night'] .plainsel { background-color: transparent; }
-[data-theme='night'] textarea.ruled { background-image: repeating-linear-gradient(transparent 0, transparent calc(1.9em - 1px), #e9e6df2e calc(1.9em - 1px), #e9e6df2e 1.9em); }
-[data-theme='night'] ::placeholder { color: #848678; }
-[data-theme='night'] .search, [data-theme='night'] .idfield, [data-theme='night'] .filebtn { background-color: #1a2125; border-color: #44525a; }
+[data-theme='night'] textarea.ruled { background-image: repeating-linear-gradient(transparent 0, transparent calc(1.9em - 1px), var(--k-e9e6df2e) calc(1.9em - 1px), var(--k-e9e6df2e) 1.9em); }
+[data-theme='night'] ::placeholder { color: var(--k-848678); }
+[data-theme='night'] .search, [data-theme='night'] .idfield, [data-theme='night'] .filebtn { background-color: var(--k-1a2125); border-color: var(--k-44525a); }
 
 /* 채운 버튼은 어두운 청록에 흰 글자 */
 [data-theme='night'] .primary, [data-theme='night'] .msg.mine p,
-[data-theme='night'] .mgrid .meet, [data-theme='night'] .avatar { background: var(--green); border-color: var(--green); color: #fffbe9; }
+[data-theme='night'] .mgrid .meet, [data-theme='night'] .avatar { background: var(--green); border-color: var(--green); color: var(--k-fffbe9); }
 [data-theme='night'] .primary:hover:not(:disabled) { background: var(--accent-press); }
-[data-theme='night'] .primary:disabled { background: #2d373c; border-color: #2d373c; color: #7f8880; }
-[data-theme='night'] .ghost { border-color: #4a585f; }
+[data-theme='night'] .primary:disabled { background: var(--k-2d373c); border-color: var(--k-2d373c); color: var(--k-7f8880); }
+[data-theme='night'] .ghost { border-color: var(--k-4a585f); }
 
-[data-theme='night'] .seg, [data-theme='night'] .vispick { background: #10161a; }
-[data-theme='night'] .seg button.on, [data-theme='night'] .vispick button[aria-pressed='true'] { background: #334047; color: var(--ink); }
-[data-theme='night'] .tgl i { background-color: #4a565c; }
-[data-theme='night'] .tgl[aria-checked='true'] i { background-color: #6b9a3d; }
+[data-theme='night'] .seg, [data-theme='night'] .vispick { background: var(--k-10161a); }
+[data-theme='night'] .seg button.on, [data-theme='night'] .vispick button[aria-pressed='true'] { background: var(--k-334047); color: var(--ink); }
+[data-theme='night'] .tgl i { background-color: var(--k-4a565c); }
+[data-theme='night'] .tgl[aria-checked='true'] i { background-color: var(--k-6b9a3d); }
 [data-theme='night'] .gbtn { background: var(--paper); }
-[data-theme='night'] .overlay { background-color: #0e1316ee; }
-[data-theme='night'] .msg p { background: #2d373d; }
-[data-theme='night'] .hcover, [data-theme='night'] .fcover, [data-theme='night'] .thumb { background-color: #2d373c; }
-[data-theme='night'] .endpaper { background: linear-gradient(90deg, #262e32, #2d363a); }
-[data-theme='night'] .errbar { background: #4a302c; border-color: #7a4b42; color: #f0c3b8; }
-[data-theme='night'] .cells .cell { color: #c7c8c3; border-right-color: #2c363b; }
-[data-theme='night'] .cells .cell.today { color: #fff; }
-[data-theme='night'] .cells .cell.other { color: #6d6f6c; }
-[data-theme='night'] .cells .cell.picked { background: #dcb76c2b; }
-[data-theme='night'] .year .gname, [data-theme='night'] .rbio { color: #c2c3be; }
-[data-theme='night'] .pkind { background: #dcb76c22; }
-[data-theme='night'] .pkind.question { background: #e8dbb226; color: #e6cf8e; }
-[data-theme='night'] .pkind.feeling { background: #e08a6c26; color: #eeab94; }
+[data-theme='night'] .overlay { background-color: var(--k-0e1316ee); }
+[data-theme='night'] .msg p { background: var(--k-2d373d); }
+[data-theme='night'] .hcover, [data-theme='night'] .fcover, [data-theme='night'] .thumb { background-color: var(--k-2d373c); }
+[data-theme='night'] .endpaper { background: linear-gradient(90deg, var(--k-262e32), var(--k-2d363a)); }
+[data-theme='night'] .errbar { background: var(--k-4a302c); border-color: var(--k-7a4b42); color: var(--k-f0c3b8); }
+[data-theme='night'] .cells .cell { color: var(--k-c7c8c3); border-right-color: var(--k-2c363b); }
+[data-theme='night'] .cells .cell.today { color: var(--white); }
+[data-theme='night'] .cells .cell.other { color: var(--k-6d6f6c); }
+[data-theme='night'] .cells .cell.picked { background: var(--k-dcb76c2b); }
+[data-theme='night'] .year .gname, [data-theme='night'] .rbio { color: var(--k-c2c3be); }
+[data-theme='night'] .pkind { background: var(--k-dcb76c22); }
+[data-theme='night'] .pkind.question { background: var(--k-e8dbb226); color: var(--k-e6cf8e); }
+[data-theme='night'] .pkind.feeling { background: var(--k-e08a6c26); color: var(--k-eeab94); }
 [data-theme='night'] .headwrap.on, [data-theme='night'] .noti.new, [data-theme='night'] .mynote,
-[data-theme='night'] .vote[aria-pressed='true'], [data-theme='night'] .hits button:hover { background-color: #dcb76c1c; }
-[data-theme='night'] .lpage mark, [data-theme='night'] .tcard mark { background: linear-gradient(transparent 62%, #e9c06a55 62%, #e9c06a55 92%, transparent 92%); }
-[data-theme='night'] .lfeatures > div { border-bottom-color: #46535a; }
-[data-theme='night'] .lpage, [data-theme='night'] .tcard { box-shadow: 0 -1px 0 rgba(var(--lamp), .25), 0 22px 34px -24px #000a; }
+[data-theme='night'] .vote[aria-pressed='true'], [data-theme='night'] .hits button:hover { background-color: var(--k-dcb76c1c); }
+[data-theme='night'] .lpage mark, [data-theme='night'] .tcard mark { background: linear-gradient(transparent 62%, var(--k-e9c06a55) 62%, var(--k-e9c06a55) 92%, transparent 92%); }
+[data-theme='night'] .lfeatures > div { border-bottom-color: var(--k-46535a); }
+[data-theme='night'] .lpage, [data-theme='night'] .tcard { box-shadow: 0 -1px 0 rgba(var(--lamp), .25), 0 22px 34px -24px var(--k-000a); }
 
 /* ---------- 독서등 ---------- */
 /* 램프는 첫 번째 책장 위 오른쪽에 놓는다 */
@@ -87,26 +87,26 @@
   content: ''; position: absolute; inset: -8px 0 0; z-index: 2; pointer-events: none;
   background:
     radial-gradient(ellipse 80% 110% at calc(100% - 70px) 0%, rgba(var(--lamp), .38), rgba(var(--lamp), .13) 42%, transparent 70%),
-    radial-gradient(ellipse 130% 120% at calc(100% - 70px) 0%, transparent 35%, #0000008c 100%);
+    radial-gradient(ellipse 130% 120% at calc(100% - 70px) 0%, transparent 35%, var(--k-0000008c) 100%);
 }
 [data-theme='night'] .unit {
-  border-top-color: #7c3d24; border-left-color: #5a2a18; border-right-color: #3d170c;
+  border-top-color: var(--k-7c3d24); border-left-color: var(--k-5a2a18); border-right-color: var(--k-3d170c);
   background:
     radial-gradient(ellipse 75% 100% at calc(100% - 70px) 0%, rgba(var(--lamp), .42), rgba(var(--lamp), .09) 50%, transparent 78%),
-    repeating-linear-gradient(90deg, #00000033 0 1px, transparent 1px 64px),
-    linear-gradient(#2e1b13, #1f120d 70%);
-  box-shadow: inset 0 16px 22px -14px #000c, 0 22px 40px -24px #000;
+    repeating-linear-gradient(90deg, var(--k-00000033) 0 1px, transparent 1px 64px),
+    linear-gradient(var(--k-2e1b13), var(--k-1f120d) 70%);
+  box-shadow: inset 0 16px 22px -14px var(--k-000c), 0 22px 40px -24px var(--black);
 }
-[data-theme='night'] .board { background: linear-gradient(#a45c37, var(--oak) 35%, var(--oak-dark)); box-shadow: 0 16px 24px -10px #000a; }
-[data-theme='night'] .mini { background: radial-gradient(ellipse 80% 120% at 80% 0%, rgba(var(--lamp), .35), transparent 75%), #2a1a13; }
+[data-theme='night'] .board { background: linear-gradient(var(--k-a45c37), var(--oak) 35%, var(--oak-dark)); box-shadow: 0 16px 24px -10px var(--k-000a); }
+[data-theme='night'] .mini { background: radial-gradient(ellipse 80% 120% at 80% 0%, rgba(var(--lamp), .35), transparent 75%), var(--k-2a1a13); }
 
 /* 첫 화면의 예시 책장 */
 .lshelf { position: relative; }
 [data-theme='night'] .ldemo { padding-top: 124px; }
 [data-theme='night'] .lshelf {
-  border-top: 8px solid #7c3d24; border-bottom-color: var(--oak);
-  background: radial-gradient(ellipse 75% 105% at calc(100% - 74px) 0%, rgba(var(--lamp), .45), rgba(var(--lamp), .1) 52%, transparent 80%), #25160f;
-  box-shadow: 0 18px 26px -14px #000c;
+  border-top: 8px solid var(--k-7c3d24); border-bottom-color: var(--oak);
+  background: radial-gradient(ellipse 75% 105% at calc(100% - 74px) 0%, rgba(var(--lamp), .45), rgba(var(--lamp), .1) 52%, transparent 80%), var(--k-25160f);
+  box-shadow: 0 18px 26px -14px var(--k-000c);
   height: 224px;
 }
-[data-theme='night'] .yearsel { border-color: #4a585f; }
+[data-theme='night'] .yearsel { border-color: var(--k-4a585f); }

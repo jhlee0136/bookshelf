@@ -70,7 +70,7 @@ export default function ReadingGoal({ uid, year, done, extra }: Props) {
         <button className="link" onClick={start}>목표 바꾸기</button>
       </p>
       <div className="goalbar" role="progressbar" aria-label="읽기 목표" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(done, goal)}>
-        <i style={{ width: `${Math.min(100, (done / goal) * 100)}%` }} />
+        <i style={{ transform: `scaleX(${Math.min(1, done / goal)})` }} />
       </div>
       <div className="goaltools">{extra}</div>
     </div>

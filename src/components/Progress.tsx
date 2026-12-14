@@ -5,7 +5,7 @@ export default function Progress({ current, total }: { current?: number; total: 
   return (
     <span className="progress">
       <span className="goalbar" role="progressbar" aria-label="읽은 정도" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-        <i style={{ width: `${pct}%` }} />
+        <i style={{ transform: `scaleX(${pct / 100})` }} />
       </span>
       <small>{current}/{total}쪽 ({pct}%)</small>
     </span>
