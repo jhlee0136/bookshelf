@@ -1,33 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" width="120" height="100">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 118" width="90" height="118">
   <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#52b23a"/>
+      <stop offset=".45" stop-color="#2e8a2c"/>
+      <stop offset="1" stop-color="#1c5f1f"/>
+    </linearGradient>
     <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#8c6a2a"/>
-      <stop offset=".45" stop-color="#e3c27a"/>
-      <stop offset="1" stop-color="#9a7430"/>
-    </linearGradient>
-    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d8c493"/>
-      <stop offset="1" stop-color="#f6ead0"/>
-    </linearGradient>
-    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffe7a3" stop-opacity=".5"/>
-      <stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/>
+      <stop offset="0" stop-color="#8a6a2a"/>
+      <stop offset=".4" stop-color="#e8cc86"/>
+      <stop offset="1" stop-color="#8d6c2c"/>
     </linearGradient>
     <radialGradient id="glow">
-      <stop offset="0" stop-color="#fff2c2" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ffc766" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <!-- 갓 아래로 퍼지는 빛 -->
-  <path d="M25 45L6 100H84L65 45Z" fill="url(#cone)"/>
-  <ellipse cx="45" cy="50" rx="30" ry="16" fill="url(#glow)"/>
-  <!-- 벽 고정판과 두 마디 팔 -->
-  <rect x="106" y="6" width="8" height="30" rx="3" fill="url(#brass)"/>
-  <path d="M110 18L80 9L53 29" fill="none" stroke="url(#brass)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="80" cy="9" r="3.6" fill="#e3c27a"/>
-  <circle cx="110" cy="18" r="3.2" fill="#e3c27a"/>
-  <!-- 갓: 아래가 열린 돔 -->
-  <path d="M24 45C24 30 33 21 45 21C57 21 66 30 66 45Z" fill="url(#shade)"/>
-  <path d="M33 28C37 24 43 23 48 23" fill="none" stroke="#fff8e4" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
-  <ellipse cx="45" cy="45.500" rx="21" ry="3" fill="#fff6d6"/>
+  <!-- 갓 아래로 번지는 불빛 -->
+  <ellipse cx="45" cy="52" rx="42" ry="18" fill="url(#glow)"/>
+  <!-- 초록 유리 갓: 위가 둥근 직사각형 -->
+  <path d="M6 40V22C6 12 13 7 24 7H66C77 7 84 12 84 22V40Z" fill="url(#glass)"/>
+  <path d="M16 15C22 11 32 10 44 10" fill="none" stroke="#c8f5a0" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <!-- 갓 안쪽: 전구 불빛이 비치는 면 -->
+  <path d="M7 40H83L79 48H11Z" fill="#f6dc8c"/>
+  <rect x="26" y="41" width="38" height="5" rx="2.500" fill="#fff3c4"/>
+  <!-- 양쪽 황동 마개 -->
+  <circle cx="5" cy="30" r="4.200" fill="url(#brass)"/>
+  <circle cx="85" cy="30" r="5" fill="url(#brass)"/>
+  <!-- 당김 사슬 -->
+  <path d="M21 46V72" stroke="#c9a352" stroke-width="2" stroke-dasharray="0.100 3" stroke-linecap="round"/>
+  <circle cx="21" cy="76" r="3.400" fill="url(#brass)"/>
+  <!-- 꺾인 황동 기둥 -->
+  <path d="M46 46V60L40 75" fill="none" stroke="url(#brass)" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="40" cy="77" r="5" fill="url(#brass)"/>
+  <rect x="33" y="80" width="14" height="19" rx="2" fill="url(#brass)"/>
+  <rect x="31" y="92" width="18" height="3" rx="1.500" fill="#c9a352"/>
+  <!-- 층진 둥근 받침 -->
+  <path d="M26 105C26 100 32 98 40 98C48 98 54 100 54 105Z" fill="url(#brass)"/>
+  <rect x="17" y="105" width="46" height="9" rx="4.500" fill="url(#brass)"/>
+  <rect x="21" y="106" width="38" height="1.500" fill="#fff0c0" opacity=".5"/>
 </svg>

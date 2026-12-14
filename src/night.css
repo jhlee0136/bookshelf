@@ -74,18 +74,17 @@
 [data-theme='night'] .lpage, [data-theme='night'] .tcard { box-shadow: 0 -1px 0 rgba(var(--lamp), .25), 0 22px 34px -24px var(--k-000a); }
 
 /* ---------- 독서등 ---------- */
-/* 램프는 벽에 달린 팔등. 첫 번째 선반 위 오른쪽 벽에서 책 쪽으로 빛을 비춘다 */
-[data-theme='night'] .shelves .year:first-child h2 { min-height: 96px; align-items: flex-end; margin-bottom: var(--space-xs); }
+/* 초록 유리 갓 은행원 램프가 첫 번째 선반 오른쪽 끝에 서서 책 쪽으로 불을 비춘다 */
 [data-theme='night'] .shelves .year:first-child .unit::before, [data-theme='night'] .lshelf::before {
-  content: ''; position: absolute; right: 6px; bottom: calc(100% - 6px); width: 120px; height: 100px; z-index: 3;
+  content: ''; position: absolute; right: 6px; bottom: 7px; width: 90px; height: 118px; z-index: 3;
   background: url('./lamp.svg') center bottom / contain no-repeat;
   pointer-events: none;
 }
+[data-theme='night'] .shelves .year:first-child .unit .row { padding-right: 104px; }
 /* 갓 아래에서 퍼지는 빛. 책 위에도 얹히지만 누르기는 막지 않는다 */
 [data-theme='night'] .unit::after, [data-theme='night'] .lshelf::after {
-  content: ''; position: absolute; inset: -8px 0 0; z-index: 2; pointer-events: none;
-  background: radial-gradient(ellipse 70% 100% at calc(100% - 76px) 0%, rgba(var(--lamp), .26), rgba(var(--lamp), .07) 50%, transparent 78%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--black) 40%); mask-image: linear-gradient(to bottom, transparent, var(--black) 40%);
+  content: ''; position: absolute; inset: 0 0 7px; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse 80% 90% at calc(100% - 52px) calc(100% - 66px), rgba(var(--lamp), .24), rgba(var(--lamp), .07) 50%, transparent 78%);
 }
 [data-theme='night'] .unit { background: none; box-shadow: none; }
 [data-theme='night'] .board { background: var(--oak); box-shadow: 0 12px 18px -10px var(--k-000a); }
@@ -93,9 +92,5 @@
 
 /* 첫 화면의 예시 책장 */
 .lshelf { position: relative; }
-[data-theme='night'] .ldemo { padding-top: 104px; }
-[data-theme='night'] .lshelf {
-  border-bottom-color: var(--oak);
-  box-shadow: 0 12px 18px -12px var(--k-000c);
-}
+[data-theme='night'] .lshelf { border-bottom-color: var(--oak); box-shadow: 0 12px 18px -12px var(--k-000c); padding-right: 92px; }
 [data-theme='night'] .yearsel { border-color: var(--k-4a585f); }

@@ -188,7 +188,8 @@ function Main({ me }: { me: Me | null }) {
             {loaded && !profile && <button className="link" onClick={signOut}>로그아웃</button>}
           </>
         )}
-        {!me && <ThemeToggle />}
+        {/* 낮/밤 전환은 메시지 바로 옆에 둔다 */}
+        <ThemeToggle />
       </header>
       {!me && <p className="localnote">로그인이 설정되지 않아 이 브라우저에만 저장되는 로컬 모드예요.</p>}
       {error && (
