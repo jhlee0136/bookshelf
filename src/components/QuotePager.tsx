@@ -170,7 +170,7 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
       {total > 1 && (
         <div className="turner">
           <button onClick={() => go(i - 1)} disabled={i === 0} aria-label="이전 문장">‹</button>
-          <span aria-live="polite">{onNew ? '새 문장 쓰기' : `${i + 1} / ${quotes.length}`}</span>
+          <span aria-live="polite">{onNew ? '' : `${i + 1} / ${quotes.length}`}</span>
           <button onClick={() => go(i + 1)} disabled={i === total - 1} aria-label={i === quotes.length - 1 ? '새 문장 쓰는 쪽' : '다음 문장'}>›</button>
         </div>
       )}
