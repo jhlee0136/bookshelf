@@ -358,7 +358,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
                 </div>
                 <div className="qrow">
                   <input type="number" min={1} value={page} onChange={(e) => setPage(e.target.value)} placeholder="쪽" />
-                  <button className="iconbtn" onClick={() => fileRef.current?.click()} title="사진에서 문장 가져오기" aria-label="사진에서 문장 가져오기">+</button>
+                  <button className="iconbtn" onClick={() => fileRef.current?.click()} title="사진에서 문장 가져오기" aria-label="사진에서 문장 가져오기">📷</button>
                   <input
                     ref={fileRef}
                     type="file"
