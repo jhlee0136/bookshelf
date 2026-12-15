@@ -6,9 +6,10 @@ interface Props {
   onFind: () => void;
   onStart: (w: Wish) => void;
   onRemove: (isbn: string) => void;
+  onLibrary: (w: Wish) => void;
 }
 
-export default function WishList({ items, error, onFind, onStart, onRemove }: Props) {
+export default function WishList({ items, error, onFind, onStart, onRemove, onLibrary }: Props) {
   return (
     <section className="wishes">
       {error && <p className="warn" role="alert">{error}</p>}
@@ -32,6 +33,7 @@ export default function WishList({ items, error, onFind, onStart, onRemove }: Pr
                   <span>{w.author}</span>
                   <span className="wishbtns">
                     <button className="primary sm" onClick={() => onStart(w)}>읽기 시작</button>
+                    <button className="ghost sm" onClick={() => onLibrary(w)}>도서관에서 찾기</button>
                     <button className="link" onClick={() => confirm(`‘${w.title}’을(를) 목록에서 뺄까요?`) && onRemove(w.isbn)}>빼기</button>
                   </span>
                 </span>

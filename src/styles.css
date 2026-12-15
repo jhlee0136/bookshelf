@@ -1402,6 +1402,7 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .primary.danger { background: var(--color-danger); border-color: var(--color-danger); }
 
 /* 같은 책을 읽은 사람들 */
+.samelinks { display: flex; gap: var(--space-md); margin: 0; }
 .samelink { align-self: flex-start; padding-left: 0; min-height: var(--tap); font-size: 13px; }
 .samebook { gap: var(--space-sm); max-height: 85dvh; overflow-y: auto; }
 .samebook h2, .samebook p { margin: 0; }
@@ -1409,3 +1410,24 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .sbl li { display: grid; gap: var(--space-xs); padding-bottom: var(--space-md); border-bottom: 1px solid var(--line); }
 .sbstars { color: var(--star, currentColor); letter-spacing: .1em; }
 .sbreview { line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- 정보나루: 도서관 찾기, 함께 읽힌 책, 뜨는 책 ---------- */
+.libfind, .recbook { gap: var(--space-sm); max-height: 85dvh; overflow-y: auto; }
+.libfind h2, .recbook h2, .libfind p, .recbook p { margin: 0; }
+.placepick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); align-items: end; }
+.placepick label { display: grid; gap: var(--space-2xs); font-size: 13px; }
+.placepick .primary { grid-column: 1 / -1; }
+.liblist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.liblist li { display: grid; gap: var(--space-2xs); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--line); }
+.liblist li p { margin: 0; }
+.liblist a { margin-right: var(--space-md); }
+.libhead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-xs); }
+.libstat { flex: none; font-size: 13px; font-weight: 600; }
+.libstat.yes { color: var(--color-success, var(--accent)); }
+.libstat.out { color: var(--color-danger); }
+.libstat.none, .libstat.unknown { color: var(--muted); }
+.hotbooks { margin-top: var(--space-xl); display: grid; gap: var(--space-xs); }
+.hotbooks h2, .hotbooks p { margin: 0; }
+.hotbooks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+.hotbooks li { display: flex; align-items: center; gap: var(--space-sm); }
+.hotbooks .ninfo { flex: 1; min-width: 0; }

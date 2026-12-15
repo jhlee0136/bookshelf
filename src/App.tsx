@@ -23,7 +23,7 @@ import Summary from './components/Summary';
 import ShelfSearch from './components/ShelfSearch';
 import WishList from './components/WishList';
 import { useWishes, type Wish } from './wishes';
-import { todayStr, uid } from './lib';
+import { lookupIsbn, todayStr, uid } from './lib';
 import Calendar from './components/Calendar';
 import Explore from './components/Explore';
 import Feed from './components/Feed';
@@ -33,6 +33,10 @@ import FollowList, { type FollowKind } from './components/FollowList';
 import Wrapped, { type SocialStats } from './components/Wrapped';
 import BookViewer from './components/BookViewer';
 import SameBook from './components/SameBook';
+import LibraryFinder from './components/LibraryFinder';
+import Recommend from './components/Recommend';
+import HotBooks from './components/HotBooks';
+import type { LibBook } from './library';
 import AddBookDialog from './components/AddBookDialog';
 
 type Tab = 'noti' | 'dm' | 'today' | 'shelf' | 'calendar' | 'feed' | 'explore' | 'wrapped';
@@ -65,6 +69,8 @@ function Main({ me }: { me: Me | null }) {
   const [open, setOpen] = useState<{ id: string; mine: boolean } | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [same, setSame] = useState<{ isbn: string; title: string } | null>(null);
+  const [libFind, setLibFind] = useState<{ isbn: string; title: string } | null>(null);
+  const [rec, setRec] = useState<{ isbn: string; title: string } | null>(null);
   const [viewingPerson, setViewingPerson] = useState<Owner | null>(null);
   const [adding, setAdding] = useState<{ start?: string; end?: string; wish?: boolean } | null>(null);
   const wishes = useWishes(me?.id ?? null);
@@ -107,6 +113,18 @@ function Main({ me }: { me: Me | null }) {
     : undefined;
 
   const openMine = (id: string) => setOpen({ id, mine: true });
+
+  // 정보나루에서 고른 책은 표지·쪽수를 우리 쪽 책 검색으로 채워 담는다(정보나루 표지는 저장하지 않는다)
+  const wishFromHit = async (b: LibBook) => {
+    let w: Wish = { isbn: b.isbn, title: b.title, author: b.author, cover: '', pages: null };
+    try {
+      const r = await lookupIsbn(b.isbn);
+      if (r.ok) w = { isbn: b.isbn, title: r.book.title || b.title, author: r.book.author || b.author, cover: r.book.cover, pages: r.book.pages, kdc: r.book.kdc || undefined };
+    } catch {
+      // 못 찾아도 제목과 저자는 담는다
+    }
+    wishes.add(w);
+  };
 
   // 읽고 싶은 책을 읽기 시작하면 책장으로 옮긴다
   const startWish = (w: Wish) => {
@@ -241,12 +259,13 @@ function Main({ me }: { me: Me | null }) {
             }}
           />
         )}
+        {tab === 'today' && !loading && me && <HotBooks wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} />}
         {/* 설치 안내는 오늘의 문장보다 아래에 */}
         {tab === 'today' && !loading && <InstallHint />}
         {tab === 'shelf' && !loading && (
           <>
             {shelfView === 'wish' ? (
-              <WishList items={wishes.items} error={wishes.error} onFind={() => setAdding({ wish: true })} onStart={startWish} onRemove={wishes.remove} />
+              <WishList items={wishes.items} error={wishes.error} onFind={() => setAdding({ wish: true })} onStart={startWish} onRemove={wishes.remove} onLibrary={(w) => setLibFind({ isbn: w.isbn, title: w.title })} />
             ) : items.length === 0 ? (
               <Shelf items={items} onOpen={openMine} onAdd={() => setAdding({})} />
             ) : (
@@ -329,6 +348,7 @@ function Main({ me }: { me: Me | null }) {
           ownerName={owner?.name ?? feedHit?.owner.name}
           showVisibility={social}
           onSameBook={social ? () => setSame({ isbn: opened.isbn, title: opened.title }) : undefined}
+          onRecommend={social ? () => setRec({ isbn: opened.isbn, title: opened.title }) : undefined}
           onClose={() => setOpen(null)}
           onUpdate={(patch) => open.mine && update(opened.id, patch)}
           onDelete={() => {
@@ -337,6 +357,11 @@ function Main({ me }: { me: Me | null }) {
             setOpen(null);
           }}
         />
+      )}
+
+      {libFind && <LibraryFinder isbn={libFind.isbn} title={libFind.title} onClose={() => setLibFind(null)} />}
+      {rec && (
+        <Recommend isbn={rec.isbn} title={rec.title} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} onClose={() => setRec(null)} />
       )}
 
       {same && me && (

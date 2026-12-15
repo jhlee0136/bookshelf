@@ -38,5 +38,15 @@
 3. SQL Editor 에서 `public.push_config` 에 함수 주소(`https://<프로젝트>.supabase.co/functions/v1/push`)와 `PUSH_SECRET` 값을 넣는다.
 - 값은 내 컴퓨터의 `push-keys.local.txt` 에 있다 (git 에 올라가지 않는다). 키를 새로 만들면 `src/push.ts` 와 `supabase/functions/push/index.ts` 의 공개 키도 함께 바꾼다.
 
+## 계정 관리 · 차단·신고 (migration_017.sql)
+`supabase/migration_017.sql` 을 SQL Editor 에 통째로 붙여넣어 실행합니다. 계정 삭제, 차단, 신고, 알림 종류별 끄기가 켜집니다.
+- 신고 내용은 앱에서는 읽을 수 없습니다. Supabase 의 Table Editor 에서 `reports` 표를 열어 확인합니다.
+
+## 도서관 정보나루 연동 (library 함수)
+1. 정보나루(data4library.kr)에서 인증키를 발급받아 Supabase **Secrets** 에 `DATA4LIBRARY_KEY` 로 넣습니다.
+2. Edge Functions 에 `library` 함수를 만들고 `supabase/functions/library/index.ts` 내용을 붙여넣어 배포합니다(Verify JWT 끔).
+3. 읽고 싶은 책의 "도서관에서 찾기", 책 정보의 "함께 읽힌 책", 오늘 화면의 "요즘 도서관에서 뜨는 책"이 켜집니다.
+- 정보나루 표지 이미지는 화면 표시에만 쓰고 저장하지 않습니다(이용약관).
+
 ## 확인
 로컬에서 `npm run dev` → "Google로 계속하기" → 로그인 후 책장 화면으로 돌아오면 성공입니다.
