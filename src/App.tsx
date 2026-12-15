@@ -163,8 +163,9 @@ function Main({ me }: { me: Me | null }) {
 
   // 다른 탭에서 뒤로가기를 누르면 첫 화면(오늘)으로
   useBack(tab !== 'today', () => go('today'), true);
-  // 책장·달력·결산·읽고 싶은 책은 모두 '내 서재' 안에 있다
-  const library = tab === 'shelf' || tab === 'calendar' || tab === 'wrapped' || tab === 'recommend' || tab === 'clubs';
+  // 기록(책장·달력·결산)은 '내 서재', 앞으로 읽을 책(읽고 싶은 책·추천·함께 읽기)은 '읽을 책'에 둔다
+  const inShelf = (tab === 'shelf' && shelfView === 'books') || tab === 'calendar' || tab === 'wrapped';
+  const inNext = (tab === 'shelf' && shelfView === 'wish') || tab === 'recommend' || tab === 'clubs';
   const subButton = (label: string, on: boolean, open: () => void) => (
     <button aria-pressed={on} onClick={open}>{label}</button>
   );
@@ -172,8 +173,8 @@ function Main({ me }: { me: Me | null }) {
     setShelfView(view);
     go('shelf');
   };
-  const tabButton = (id: Tab, label: string, on = tab === id) => (
-    <button className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => go(id)}>
+  const tabButton = (id: Tab | 'next', label: string, on = tab === id, open: () => void = () => go(id as Tab)) => (
+    <button className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={open}>
       <TabIcon name={id} />
       <span>{label}</span>
     </button>
@@ -198,12 +199,13 @@ function Main({ me }: { me: Me | null }) {
         {/* 휴대폰에서는 화면 아래 고정 메뉴바가 된다. 가운데가 책 등록 */}
         <nav className="tabs" aria-label="메뉴">
           {tabButton('today', '오늘')}
-          {tabButton('shelf', '내 서재', library)}
+          {tabButton('shelf', '내 서재', inShelf, () => openShelf('books'))}
           <button className="navadd" onClick={() => setAdding({})}>
             <TabIcon name="add" />
             <span>책 등록</span>
           </button>
           {social && tabButton('explore', '둘러보기')}
+          {tabButton('next', '읽을 책', inNext, () => openShelf('wish'))}
         </nav>
         <button className="primary addbtn" onClick={() => setAdding({})}>+ 책 등록</button>
         {me && (
@@ -233,11 +235,15 @@ function Main({ me }: { me: Me | null }) {
       )}
 
       <main id="main" tabIndex={-1}>
-        {library && (
+        {inShelf && (
           <nav className="sections subnav" aria-label="내 서재">
             {subButton('책장', tab === 'shelf' && shelfView === 'books', () => openShelf('books'))}
             {subButton('달력', tab === 'calendar', () => go('calendar'))}
             {subButton('결산', tab === 'wrapped', () => go('wrapped'))}
+          </nav>
+        )}
+        {inNext && (
+          <nav className="sections subnav" aria-label="읽을 책">
             {subButton(`읽고 싶은 책${wishes.items.length > 0 ? ` ${wishes.items.length}` : ''}`, tab === 'shelf' && shelfView === 'wish', () => openShelf('wish'))}
             {social && subButton('추천', tab === 'recommend', () => go('recommend'))}
             {social && subButton('함께 읽기', tab === 'clubs', () => go('clubs'))}
@@ -253,7 +259,7 @@ function Main({ me }: { me: Me | null }) {
             likedReady={liked.ready}
             onOpen={openMine}
             onAdd={() => setAdding({})}
-            onShelf={() => go('shelf')}
+            onShelf={() => openShelf('books')}
             onPerson={(o) => {
               go('explore');
               setViewing(o.id);
@@ -303,7 +309,7 @@ function Main({ me }: { me: Me | null }) {
             onOpenBook={(id) => setOpen({ id, mine: false })}
             quotes={quotes}
             myId={me?.id ?? ''}
-            onMyShelf={() => go('shelf')}
+            onMyShelf={() => openShelf('books')}
             onOpenMine={openMine}
             onFollowList={setFollowList}
             renderFeed={(goQuotes) => (

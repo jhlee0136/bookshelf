@@ -1493,12 +1493,6 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .visfield .vispick { flex: 1 1 0; min-width: 0; width: auto; }
 .visfield .vispick button { padding: 0 var(--space-xs); white-space: nowrap; }
 
-/* 내 서재의 아래 메뉴: 항목이 5개 이상이면 휴대폰에서는 3칸씩 두 줄로 */
-@media (max-width: 720px) {
-  .sections.subnav:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); grid-auto-columns: auto; }
-  .sections.subnav:has(> :nth-child(5)) button { font-size: 14.5px; }
-}
-
 /* 추천 탭 */
 .recotab { display: grid; gap: var(--space-xl); max-width: 640px; margin: 0 auto; }
 .recotab section { display: grid; gap: var(--space-xs); }

@@ -8,6 +8,7 @@ const PATHS: Record<string, string> = {
   feed: 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',
   explore: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.2 16.2L21 21',
   wrapped: 'M5 20V12M10 20V5M15 20v-6M20 20V9',
+  next: 'M6.500 3.500h11v17l-5.500-4-5.500 4z',
   noti: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0',
 };
 
