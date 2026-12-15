@@ -163,9 +163,9 @@ function Main({ me }: { me: Me | null }) {
 
   // 다른 탭에서 뒤로가기를 누르면 첫 화면(오늘)으로
   useBack(tab !== 'today', () => go('today'), true);
-  // 기록(책장·달력·결산)은 '내 서재', 앞으로 읽을 책(읽고 싶은 책·추천·함께 읽기)은 '읽을 책'에 둔다
-  const inShelf = (tab === 'shelf' && shelfView === 'books') || tab === 'calendar' || tab === 'wrapped';
-  const inNext = (tab === 'shelf' && shelfView === 'wish') || tab === 'recommend' || tab === 'clubs';
+  // 내 것(책장·달력·결산·읽고 싶은 책)은 '내 서재', 사람들과 함께 쓰는 것(추천·함께 읽기)은 '공용 서재'에 둔다
+  const inShelf = tab === 'shelf' || tab === 'calendar' || tab === 'wrapped';
+  const inNext = tab === 'recommend' || tab === 'clubs';
   const subButton = (label: string, on: boolean, open: () => void) => (
     <button aria-pressed={on} onClick={open}>{label}</button>
   );
@@ -205,7 +205,7 @@ function Main({ me }: { me: Me | null }) {
             <span>책 등록</span>
           </button>
           {social && tabButton('explore', '둘러보기')}
-          {tabButton('next', '읽을 책', inNext, () => openShelf('wish'))}
+          {social && tabButton('next', '공용 서재', inNext, () => go('recommend'))}
         </nav>
         <button className="primary addbtn" onClick={() => setAdding({})}>+ 책 등록</button>
         {me && (
@@ -240,13 +240,13 @@ function Main({ me }: { me: Me | null }) {
             {subButton('책장', tab === 'shelf' && shelfView === 'books', () => openShelf('books'))}
             {subButton('달력', tab === 'calendar', () => go('calendar'))}
             {subButton('결산', tab === 'wrapped', () => go('wrapped'))}
+            {subButton(`읽고 싶은 책${wishes.items.length > 0 ? ` ${wishes.items.length}` : ''}`, tab === 'shelf' && shelfView === 'wish', () => openShelf('wish'))}
           </nav>
         )}
         {inNext && (
-          <nav className="sections subnav" aria-label="읽을 책">
-            {subButton(`읽고 싶은 책${wishes.items.length > 0 ? ` ${wishes.items.length}` : ''}`, tab === 'shelf' && shelfView === 'wish', () => openShelf('wish'))}
-            {social && subButton('추천', tab === 'recommend', () => go('recommend'))}
-            {social && subButton('함께 읽기', tab === 'clubs', () => go('clubs'))}
+          <nav className="sections subnav" aria-label="공용 서재">
+            {subButton('추천', tab === 'recommend', () => go('recommend'))}
+            {subButton('함께 읽기', tab === 'clubs', () => go('clubs'))}
           </nav>
         )}
         {tab !== 'explore' && tab !== 'clubs' && tab !== 'recommend' && loading && <p className="muted center">책장을 불러오는 중…</p>}
