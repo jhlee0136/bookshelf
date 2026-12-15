@@ -32,7 +32,7 @@ async function call(path, params, key) {
   let lastErr;
   for (const scheme of ['https', 'http']) {
     try {
-      const res = await fetch(`${scheme}://data4library.kr/api/${path}?${qs}`, { headers: { accept: 'application/json' } });
+      const res = await fetch(`${scheme}://data4library.kr/api/${path}?${qs}`);
       if (!res.ok) throw new Error(`status ${res.status}`);
       const data = await res.json();
       const r = data?.response ?? data;
