@@ -18,7 +18,7 @@ const toMe = (u: User): Me => ({
   avatar: u.user_metadata?.avatar_url as string | undefined,
 });
 
-// 로그인 후 돌아올 주소 (Netlify 루트, GitHub Pages 하위 경로 모두 대응)
+// 로그인 후 돌아올 주소 (사이트 루트, GitHub Pages 하위 경로 모두 대응)
 const redirectTo = () => window.location.origin + window.location.pathname;
 
 export function useAuth() {

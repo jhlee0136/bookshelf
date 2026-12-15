@@ -18,18 +18,25 @@
 ## 3. Supabase에서 Google 켜기
 - Authentication → Providers → **Google** 켜고 위 클라이언트 ID / 보안 비밀 입력.
 - Authentication → URL Configuration
-  - **Site URL**: 배포 주소 (예: `https://<이름>.netlify.app`)
-  - **Redirect URLs**: `http://localhost:5173/**`, `https://<이름>.netlify.app/**`
+  - **Site URL**: 배포 주소 (`https://jhlee0136.github.io/readlog/`)
+  - **Redirect URLs**: `http://localhost:5173/**`, `https://jhlee0136.github.io/readlog/**`
 
-## 4. Netlify 환경변수
-`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `KAKAO_REST_KEY`, `NL_CERT_KEY`
-(`VITE_` 값은 빌드 때 들어가므로 바꾸면 다시 배포해야 합니다.)
+## 4. 사이트 올리기 (GitHub Pages)
+- 저장소 Settings → Pages → Source 를 **GitHub Actions** 로 둡니다.
+- Settings → Secrets and variables → Actions → **Variables** 에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` 를 넣습니다 (브라우저에 공개되는 값이라 Variables 에 둬도 됩니다).
+- `main` 에 푸시하면 `.github/workflows/pages.yml` 이 빌드해서 올립니다.
+
+## 5. 서버 함수 (Supabase Edge Functions)
+책 검색(`book`)과 푸시 보내기(`push`) 두 개입니다. 코드는 `supabase/functions/` 에 있습니다.
+- Supabase 대시보드 → Edge Functions → **Deploy a new function** → *Via Editor* 에서 함수 이름 `book`, `push` 로 각각 만들고 `index.ts` 내용을 붙여 넣습니다. **Verify JWT 는 끕니다** (book 은 누구나 부르고, push 는 비밀 값으로 확인합니다).
+- Edge Functions → **Secrets** 에 `KAKAO_REST_KEY`, `NL_CERT_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_SECRET` 을 넣습니다.
+- 화면은 배포본에서 `https://<프로젝트>.supabase.co/functions/v1/book` 을 부릅니다. 개발 서버(`npm run dev`)는 `.env` 의 키로 같은 코드를 직접 돌립니다.
 
 ## 휴대폰 푸시 알림
 1. Supabase SQL Editor 에서 `supabase/migration_015.sql` 을 실행한다.
-2. Netlify 환경변수에 `VAPID_PRIVATE_KEY`, `PUSH_SECRET` 을 넣고 다시 배포한다.
-3. SQL Editor 에서 `public.push_config` 에 함수 주소(`https://<사이트>/.netlify/functions/push`)와 `PUSH_SECRET` 값을 넣는다.
-- 값은 내 컴퓨터의 `push-keys.local.txt` 에 있다 (git 에 올라가지 않는다). 키를 새로 만들면 `src/push.ts` 와 `netlify/functions/push.mjs` 의 공개 키도 함께 바꾼다.
+2. 위 5번대로 `push` 함수를 올리고 Secrets 에 `VAPID_PRIVATE_KEY`, `PUSH_SECRET` 을 넣는다.
+3. SQL Editor 에서 `public.push_config` 에 함수 주소(`https://<프로젝트>.supabase.co/functions/v1/push`)와 `PUSH_SECRET` 값을 넣는다.
+- 값은 내 컴퓨터의 `push-keys.local.txt` 에 있다 (git 에 올라가지 않는다). 키를 새로 만들면 `src/push.ts` 와 `supabase/functions/push/index.ts` 의 공개 키도 함께 바꾼다.
 
 ## 확인
 로컬에서 `npm run dev` → "Google로 계속하기" → 로그인 후 책장 화면으로 돌아오면 성공입니다.

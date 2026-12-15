@@ -1,13 +1,17 @@
 // ?isbn= → 책 정보. 카카오 책 검색(표지·제목·저자) + 국립중앙도서관 ISBN 서지정보(쪽수·KDC)를 합친다.
 // ?q=    → 검색한 후보 목록 (카카오). &by=title|person|publisher 로 좁히고, &page= 로 다음 쪽.
 //          고른 책은 다시 ?isbn= 으로 자세히 조회한다.
-// API 키는 서버 환경변수로만 사용 (브라우저에 노출되지 않음).
+// API 키는 Supabase 함수의 Secrets 로만 사용 (브라우저에 노출되지 않음).
 //   KAKAO_REST_KEY, NL_CERT_KEY
+// 개발 서버(vite.config.ts)도 같은 handle 을 불러다 쓴다.
 
-const json = (body, status = 200) =>
+// 화면(GitHub Pages)과 함수(Supabase)는 주소가 달라서, 브라우저가 읽을 수 있게 허용해 준다
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': 'content-type, apikey, authorization' };
+
+const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=86400' },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=86400', ...CORS },
   });
 
 const strip = (s = '') => s.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
@@ -118,6 +122,11 @@ export function handle(params, env) {
   return lookup((params.get('isbn') ?? '').replace(/[^0-9X]/gi, ''), env);
 }
 
-export default async (req) => handle(new URL(req.url).searchParams, process.env);
-
-export const config = { path: '/api/book' };
+// Supabase Edge Function(Deno)으로 실행될 때만 서버를 연다. 개발 서버에서 불러올 때는 열지 않는다
+declare const Deno: any;
+if (typeof Deno !== 'undefined' && Deno.serve) {
+  Deno.serve((req: Request) => {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    return handle(new URL(req.url).searchParams, Deno.env.toObject());
+  });
+}

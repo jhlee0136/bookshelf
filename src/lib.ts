@@ -31,7 +31,12 @@ export const isDone = (r: Reading) => !!r.endDate || !r.startDate;
 export const yearOf = (r: Reading) => Number((r.endDate || r.startDate).slice(0, 4));
 export const yearLabel = (y: number) => (y ? String(y) : '날짜 없음');
 
-// ---------- 책 정보 (카카오 + 국립중앙도서관, /api/book 서버 함수 경유) ----------
+// ---------- 책 정보 (카카오 + 국립중앙도서관, Supabase 서버 함수 경유) ----------
+// 개발 서버는 같은 주소의 /api/book 을, 배포본은 Supabase 의 book 함수를 부른다
+const BOOK_API = import.meta.env.DEV || !import.meta.env.VITE_SUPABASE_URL
+  ? '/api/book'
+  : `${String(import.meta.env.VITE_SUPABASE_URL).replace(/\/$/, '')}/functions/v1/book`;
+
 export interface BookMeta {
   title: string;
   author: string;
@@ -62,7 +67,7 @@ export type SearchResult =
 
 export async function searchBooks(query: string, by: SearchBy, page = 1): Promise<SearchResult> {
   try {
-    const res = await fetch(`/api/book?q=${encodeURIComponent(query)}&by=${by}&page=${page}`);
+    const res = await fetch(`${BOOK_API}?q=${encodeURIComponent(query)}&by=${by}&page=${page}`);
     const body = await res.json();
     if (res.ok && Array.isArray(body.items)) return { ok: true, items: body.items, more: !!body.more };
     return { ok: false, reason: body.error === 'no_key' ? 'no_key' : 'error' };
@@ -73,7 +78,7 @@ export async function searchBooks(query: string, by: SearchBy, page = 1): Promis
 
 export async function lookupIsbn(isbn: string): Promise<LookupResult> {
   try {
-    const res = await fetch(`/api/book?isbn=${isbn}`);
+    const res = await fetch(`${BOOK_API}?isbn=${isbn}`);
     if (res.ok) return { ok: true, book: await res.json() };
     const { error } = await res.json().catch(() => ({ error: '' }));
     return { ok: false, reason: error === 'not_found' ? 'not_found' : error === 'no_key' ? 'no_key' : 'error' };

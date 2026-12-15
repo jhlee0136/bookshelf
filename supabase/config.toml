@@ -1,0 +1,6 @@
+# Supabase CLI 로 함수를 올릴 때만 쓰인다 (대시보드에서 붙여넣어 올릴 때는 화면의 "Verify JWT" 를 끈다)
+[functions.book]
+verify_jwt = false
+
+[functions.push]
+verify_jwt = false

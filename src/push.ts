@@ -1,7 +1,7 @@
-// 휴대폰 푸시 알림 켜고 끄기. 보내는 일은 DB 트리거 → netlify/functions/push.mjs 가 한다
+// 휴대폰 푸시 알림 켜고 끄기. 보내는 일은 DB 트리거 → supabase/functions/push/index.ts 가 한다
 import { supabase } from './supabase';
 
-// 공개 키는 비밀이 아니다. netlify/functions/push.mjs 와 같아야 한다
+// 공개 키는 비밀이 아니다. supabase/functions/push/index.ts 와 같아야 한다
 const PUBLIC_KEY = 'BKyE6S2IiMPKPM8nu5Rx2Bi4YjGTtv6m0W-M_SDv85ED4FEfdG771uas2djau-2U9TA3h6ZM7GBkdEFDu9s_rVk';
 
 // 아이폰은 홈 화면에 추가한 앱에서만 이 기능들이 있다

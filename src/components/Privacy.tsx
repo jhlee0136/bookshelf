@@ -37,8 +37,8 @@ export default function Privacy({ onClose }: { onClose: () => void }) {
 
         <h3>정보를 맡기거나 보내는 곳</h3>
         <ul>
-          <li>Supabase: 로그인, 기록과 사진 저장 (서버는 아일랜드에 있습니다)</li>
-          <li>Netlify: 웹사이트 운영, 책 검색 요청 전달</li>
+          <li>Supabase: 로그인, 기록과 사진 저장, 책 검색 요청 전달 (서버는 아일랜드에 있습니다)</li>
+          <li>GitHub: 웹사이트 운영</li>
           <li>Google: 로그인, 글꼴 제공</li>
           <li>카카오, 국립중앙도서관: 책을 찾을 때 검색어와 책 번호만 보냅니다.</li>
           <li>jsDelivr: 글꼴과 글자 인식에 필요한 파일 제공</li>
