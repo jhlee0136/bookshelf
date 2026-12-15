@@ -239,7 +239,7 @@ function Story({ stats, social, onClose }: { stats: YearStats; social?: SocialSt
       <button className="s-zone left" onClick={() => go(-1)} aria-label="이전" tabIndex={-1} />
       <button className="s-zone right" onClick={() => go(1)} aria-label="다음" tabIndex={-1} />
       <div className="s-content" key={s.key}>{s.node}</div>
-      <p className="s-hint">{i + 1} / {n} · 화면을 누르거나 ← → 키로 넘겨요</p>
+      <p className="s-hint">{i + 1} / {n} · 화면을 눌러 넘겨요<span className="s-keys"> (← → 키도 돼요)</span></p>
     </div>
   );
 }

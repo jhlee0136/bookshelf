@@ -88,6 +88,9 @@ export default function Calendar({ items, onOpen, onRegister }: Props) {
                 key={d}
                 className={`cell ${d.slice(0, 7) !== toStr(cursor).slice(0, 7) ? 'other' : ''} ${d === today ? 'today' : ''} ${inPick(d) ? 'picked' : ''}`}
                 onClick={() => clickDay(d)}
+                aria-label={`${Number(d.slice(0, 4))}년 ${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`}
+                aria-current={d === today ? 'date' : undefined}
+                aria-pressed={!!inPick(d)}
               >
                 {Number(d.slice(8))}
               </button>

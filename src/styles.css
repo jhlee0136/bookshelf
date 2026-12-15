@@ -1369,3 +1369,6 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 
 /* 손가락으로 쓰는 화면에서는 입력칸 모서리의 크기 조절 손잡이를 감춘다 (키보드와 마우스에서는 그대로) */
 @media (pointer: coarse) { textarea { resize: none; } }
+
+/* 키보드가 없는 손가락 화면에서는 방향키 안내를 감춘다 */
+@media (pointer: coarse) { .s-keys { display: none; } }
