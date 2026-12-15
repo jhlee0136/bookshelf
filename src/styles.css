@@ -1372,3 +1372,7 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 
 /* 키보드가 없는 손가락 화면에서는 방향키 안내를 감춘다 */
 @media (pointer: coarse) { .s-keys { display: none; } }
+
+/* 저장 버튼이 눌리지 않는 이유를 버튼 바로 위에 알려 준다 */
+.formhint { margin: 0 0 var(--space-xs); font-size: 13px; color: var(--muted); }
+.formhint:empty { display: none; }

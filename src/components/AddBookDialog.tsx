@@ -220,6 +220,15 @@ export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSa
         )}
         </>)}
 
+        {(() => {
+          const bad = !!(start && end && end < start);
+          const hint = bad
+            ? '다 읽은 날이 읽기 시작한 날보다 빨라요. 날짜를 확인해 주세요.'
+            : !isbn
+              ? '책장에 꽂으려면 위 검색창에서 책을 찾아 골라 주세요. 제목만 입력하면 꽂을 수 없어요.'
+              : '';
+          return <p className="formhint" role="status">{hint}</p>;
+        })()}
         <div className="actions">
           <button type="button" className="link" onClick={onCancel}>취소</button>
           {!wishing && onWish && (
