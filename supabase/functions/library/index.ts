@@ -4,6 +4,7 @@
 //   ?kind=find&isbn=13자리&region=11[&dtl=11140]  → 이 책을 가진 도서관과 대출 가능 여부
 //   ?kind=recommend&isbn=13자리&type=mania|reader → 이 책과 함께 읽힌 책
 //   ?kind=hot                                     → 요즘 대출이 급상승한 책
+//   ?kind=popular[&region=11]                     → 최근 30일 많이 빌린 책(전국 또는 지역)
 //
 // 표지 이미지는 정보나루 약관상 비영리 서비스의 화면 표시에만 쓸 수 있어서, 저장하지 않고 주소만 그대로 넘긴다.
 
@@ -125,6 +126,21 @@ async function hot(key) {
   return { date: today(), items: [] };
 }
 
+async function popular(region, key) {
+  const day = (back) => new Date(Date.now() + 9 * 3600_000 - back * 86400_000).toISOString().slice(0, 10);
+  const r = await call('loanItemSrch', { startDt: day(31), endDt: day(1), pageNo: '1', pageSize: '12', ...(region ? { region } : {}) }, key);
+  const seen = new Set();
+  const items = [];
+  for (const x of list(r.docs)) {
+    const o = x.doc ?? x;
+    const b = book(o);
+    if (!b.isbn || !b.title || seen.has(b.isbn)) continue;
+    seen.add(b.isbn);
+    items.push({ ...b, loans: Number(o.loan_count ?? 0) });
+  }
+  return { items };
+}
+
 export async function handle(params, env) {
   const key = env.DATA4LIBRARY_KEY;
   if (!key) return json({ error: 'no_key' }, 200);
@@ -144,6 +160,10 @@ export async function handle(params, env) {
     }
     if (kind === 'hot') {
       return json(await cached(`hot:${today()}`, 3 * 3600_000, () => hot(key)), 200, 1800);
+    }
+    if (kind === 'popular') {
+      const region = (params.get('region') ?? '').replace(/[^0-9]/g, '');
+      return json(await cached(`pop:${region}:${today()}`, 6 * 3600_000, () => popular(region, key)), 200, 3600);
     }
     return json({ error: 'bad_request' }, 400);
   } catch (e) {

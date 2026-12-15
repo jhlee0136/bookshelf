@@ -11,6 +11,7 @@ export interface LibBook {
   year: string;
   cover: string;
   up?: number; // 대출 순위 상승폭
+  loans?: number; // 최근 대출 횟수
 }
 
 export interface Lib {
@@ -37,6 +38,7 @@ export const libraryAvailable = !!BASE;
 export const findLibraries = (isbn: string, region: string, dtl: string) =>
   get<{ total: number; libs: Lib[] }>({ kind: 'find', isbn, region, ...(dtl ? { dtl } : {}) });
 export const recommend = (isbn: string, type: 'mania' | 'reader') => get<{ items: LibBook[] }>({ kind: 'recommend', isbn, type });
+export const popularBooks = (region: string) => get<{ items: LibBook[] }>({ kind: 'popular', ...(region ? { region } : {}) });
 export const hotBooks = () => get<{ date: string; items: LibBook[] }>({ kind: 'hot' });
 
 // 내 동네는 이 기기에 기억해 둔다

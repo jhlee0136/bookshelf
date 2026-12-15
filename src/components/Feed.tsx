@@ -109,8 +109,8 @@ export default function Feed({ items, followingCount, loading, error, myId, onLi
       {!loading && items.length === 0 && !error && (
         <div className="empty slim">
           <p>{followingCount === 0 ? '아직 팔로우한 사람이 없어요.' : '아직 올라온 소식이 없어요.'}</p>
-          <p className="muted small">둘러보기에서 친구를 찾아 팔로우하면, 공개한 책이 여기에 모여요.</p>
-          <button className="primary" onClick={onExplore}>둘러보기로 가기</button>
+          <p className="muted small">‘문장 수집’에서 마음에 드는 사람을 찾아 팔로우하면, 그 사람의 최근 독서가 여기에 모여요.</p>
+          <button className="primary" onClick={onExplore}>사람 찾으러 가기</button>
         </div>
       )}
       <div className="flist">

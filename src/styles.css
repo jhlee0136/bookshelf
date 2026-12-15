@@ -1426,11 +1426,6 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .libstat.yes { color: var(--color-success, var(--accent)); }
 .libstat.out { color: var(--color-danger); }
 .libstat.none, .libstat.unknown { color: var(--muted); }
-.hotbooks { margin-top: var(--space-xl); display: grid; gap: var(--space-xs); }
-.hotbooks h2, .hotbooks p { margin: 0; }
-.hotbooks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
-.hotbooks li { display: flex; align-items: center; gap: var(--space-sm); }
-.hotbooks .ninfo { flex: 1; min-width: 0; }
 
 /* ============================================================
    버튼 통일 규칙 (이 블록이 앞의 규칙을 덮어쓴다)
@@ -1497,3 +1492,20 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .visfield > span, .visfield > label { flex: none; white-space: nowrap; }
 .visfield .vispick { flex: 1 1 0; min-width: 0; width: auto; }
 .visfield .vispick button { padding: 0 var(--space-xs); white-space: nowrap; }
+
+/* 내 서재의 아래 메뉴: 항목이 5개 이상이면 휴대폰에서는 3칸씩 두 줄로 */
+@media (max-width: 720px) {
+  .sections.subnav:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); grid-auto-columns: auto; }
+  .sections.subnav:has(> :nth-child(5)) button { font-size: 14.5px; }
+}
+
+/* 추천 탭 */
+.recotab { display: grid; gap: var(--space-xl); max-width: 640px; margin: 0 auto; }
+.recotab section { display: grid; gap: var(--space-xs); }
+.recotab h2, .recotab h3, .recotab p { margin: 0; }
+.recotab h3 { font-size: 14.5px; font-weight: 600; padding-top: var(--space-xs); }
+.recotab .recgroup { display: grid; gap: var(--space-2xs); }
+.recotab ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+.recotab li { display: flex; align-items: center; gap: var(--space-sm); }
+.recotab .ninfo { flex: 1; min-width: 0; }
+.recotab .vispick { width: 100%; }

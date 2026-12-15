@@ -35,11 +35,12 @@ import BookViewer from './components/BookViewer';
 import SameBook from './components/SameBook';
 import LibraryFinder from './components/LibraryFinder';
 import Recommend from './components/Recommend';
-import HotBooks from './components/HotBooks';
+import RecommendTab from './components/RecommendTab';
+import Clubs from './components/Clubs';
 import type { LibBook } from './library';
 import AddBookDialog from './components/AddBookDialog';
 
-type Tab = 'noti' | 'dm' | 'today' | 'shelf' | 'calendar' | 'feed' | 'explore' | 'wrapped';
+type Tab = 'noti' | 'dm' | 'today' | 'shelf' | 'calendar' | 'explore' | 'wrapped' | 'recommend' | 'clubs';
 
 export default function App() {
   const { me, ready, enabled } = useAuth();
@@ -64,7 +65,7 @@ function Main({ me }: { me: Me | null }) {
   const { items, add, update, remove, loading, error, clearError } = useReadings(me);
   // 모임 참여 링크로 들어오면 바로 그 모임으로
   const [invite, setInvite] = useState(() => (me ? pendingInvite() : null));
-  const [tab, setTab] = useState<Tab>(invite ? 'explore' : 'today');
+  const [tab, setTab] = useState<Tab>(invite ? 'clubs' : 'today');
   const explore = useExplore(me, tab === 'explore');
   const [open, setOpen] = useState<{ id: string; mine: boolean } | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
@@ -88,7 +89,7 @@ function Main({ me }: { me: Me | null }) {
     name: profile?.name || me?.name || '독서가',
     avatar: profile?.avatar ?? me?.avatar,
   };
-  const feed = useFeed(me, tab === 'feed', myName);
+  const feed = useFeed(me, tab === 'explore', myName);
   const quotes = usePublicQuotes(me, tab === 'explore', myName);
   const dm = useMessages(me);
   const noti = useNotifications(me?.id ?? null);
@@ -147,7 +148,7 @@ function Main({ me }: { me: Me | null }) {
   // 알림·오늘 화면에서 모임으로 바로 가기
   const openClub = (id: string) => {
     setInvite(id);
-    go('explore');
+    go('clubs');
   };
   const openNoti = (n: Noti) => {
     if (n.clubId) return openClub(n.clubId);
@@ -163,7 +164,7 @@ function Main({ me }: { me: Me | null }) {
   // 다른 탭에서 뒤로가기를 누르면 첫 화면(오늘)으로
   useBack(tab !== 'today', () => go('today'), true);
   // 책장·달력·결산·읽고 싶은 책은 모두 '내 서재' 안에 있다
-  const library = tab === 'shelf' || tab === 'calendar' || tab === 'wrapped';
+  const library = tab === 'shelf' || tab === 'calendar' || tab === 'wrapped' || tab === 'recommend' || tab === 'clubs';
   const subButton = (label: string, on: boolean, open: () => void) => (
     <button aria-pressed={on} onClick={open}>{label}</button>
   );
@@ -202,7 +203,6 @@ function Main({ me }: { me: Me | null }) {
             <TabIcon name="add" />
             <span>책 등록</span>
           </button>
-          {social && tabButton('feed', '피드')}
           {social && tabButton('explore', '둘러보기')}
         </nav>
         <button className="primary addbtn" onClick={() => setAdding({})}>+ 책 등록</button>
@@ -239,9 +239,11 @@ function Main({ me }: { me: Me | null }) {
             {subButton('달력', tab === 'calendar', () => go('calendar'))}
             {subButton('결산', tab === 'wrapped', () => go('wrapped'))}
             {subButton(`읽고 싶은 책${wishes.items.length > 0 ? ` ${wishes.items.length}` : ''}`, tab === 'shelf' && shelfView === 'wish', () => openShelf('wish'))}
+            {social && subButton('추천', tab === 'recommend', () => go('recommend'))}
+            {social && subButton('함께 읽기', tab === 'clubs', () => go('clubs'))}
           </nav>
         )}
-        {tab !== 'explore' && tab !== 'feed' && loading && <p className="muted center">책장을 불러오는 중…</p>}
+        {tab !== 'explore' && tab !== 'clubs' && tab !== 'recommend' && loading && <p className="muted center">책장을 불러오는 중…</p>}
         {tab === 'today' && !loading && me && <NextMeetingCard onOpen={openClub} />}
         {tab === 'noti' && me && <Notifications noti={noti} onOpen={openNoti} />}
         {tab === 'today' && !loading && (
@@ -259,7 +261,6 @@ function Main({ me }: { me: Me | null }) {
             }}
           />
         )}
-        {tab === 'today' && !loading && me && <HotBooks wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} />}
         {/* 설치 안내는 오늘의 문장보다 아래에 */}
         {tab === 'today' && !loading && <InstallHint />}
         {tab === 'shelf' && !loading && (
@@ -284,19 +285,9 @@ function Main({ me }: { me: Me | null }) {
           <Calendar items={items} onOpen={openMine} onRegister={(start, end) => setAdding({ start, end })} />
         )}
         {tab === 'wrapped' && !loading && <Wrapped items={items} social={socialStats} />}
-        {tab === 'feed' && me && (
-          <Feed
-            items={feed.items}
-            followingCount={feed.followingCount}
-            loading={feed.loading}
-            error={feed.error}
-            myId={me.id}
-            onLike={feed.toggleLike}
-            onComment={feed.comment}
-            onDeleteComment={feed.removeComment}
-            onOpenBook={(id, mine) => setOpen({ id, mine })}
-            onExplore={() => setTab('explore')}
-          />
+        {tab === 'recommend' && !loading && me && <RecommendTab items={items} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} />}
+        {tab === 'clubs' && me && (
+          <Clubs myId={me.id} shelf={{ items, loading, add, update, open: openMine }} invite={invite} onInviteUsed={() => setInvite(null)} />
         )}
         {tab === 'explore' && (
           <Explore
@@ -315,9 +306,20 @@ function Main({ me }: { me: Me | null }) {
             onMyShelf={() => go('shelf')}
             onOpenMine={openMine}
             onFollowList={setFollowList}
-            shelf={{ items, loading, add, update, open: openMine }}
-            invite={invite}
-            onInviteUsed={() => setInvite(null)}
+            renderFeed={(goQuotes) => (
+              <Feed
+                items={feed.items}
+                followingCount={feed.followingCount}
+                loading={feed.loading}
+                error={feed.error}
+                myId={me?.id ?? ''}
+                onLike={feed.toggleLike}
+                onComment={feed.comment}
+                onDeleteComment={feed.removeComment}
+                onOpenBook={(id, mine) => setOpen({ id, mine })}
+                onExplore={goQuotes}
+              />
+            )}
             onMessage={(to) => {
               go('dm');
               setChatWith(to);

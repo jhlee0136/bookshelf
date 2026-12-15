@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useBack } from '../back';
 import { useEffect, useMemo, useState } from 'react';
 import type { Reader } from '../community';
@@ -5,17 +6,13 @@ import type { Owner } from '../db';
 import { spineStyle, isDone } from '../lib';
 import Shelf from './Shelf';
 import QuoteCard from './QuoteCard';
-import Clubs from './Clubs';
-import type { MyShelf } from './ClubShelf';
 import { Avatar } from './people';
 import SafetyButton from './SafetyButton';
 import type { usePublicQuotes } from '../social';
 import type { FollowKind } from './FollowList';
 
 interface Props {
-  shelf: MyShelf; // 함께 읽기에서 다 읽은 책을 꽂는 곳
-  invite: string | null; // 참여 링크로 들어온 모임
-  onInviteUsed: () => void;
+  renderFeed: (goQuotes: () => void) => ReactNode; // 팔로우한 사람들의 최근 독서
   readers: Reader[];
   following: string[];
   loading: boolean;
@@ -36,10 +33,10 @@ interface Props {
 
 const thisYear = String(new Date().getFullYear());
 
-export default function Explore({ readers, following, loading, error, onToggleFollow, search, viewing, person, onView, onOpenBook, quotes, myId, onMyShelf, onOpenMine, onMessage, shelf, invite, onInviteUsed, onFollowList }: Props) {
+export default function Explore({ readers, following, loading, error, onToggleFollow, search, viewing, person, onView, onOpenBook, quotes, myId, onMyShelf, onOpenMine, onMessage, renderFeed, onFollowList }: Props) {
   useBack(!!viewing, () => onView(null));
   const [only, setOnly] = useState(false);
-  const [section, setSection] = useState<'quotes' | 'clubs'>(invite ? 'clubs' : 'quotes');
+  const [section, setSection] = useState<'quotes' | 'feed'>('quotes');
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Owner[]>([]);
   const [searching, setSearching] = useState(false);
@@ -119,15 +116,15 @@ export default function Explore({ readers, following, loading, error, onToggleFo
   const sections = (
     <div className="sections" role="group" aria-label="둘러보기 종류">
       <button aria-pressed={section === 'quotes'} onClick={() => setSection('quotes')}>문장 수집</button>
-      <button aria-pressed={section === 'clubs'} onClick={() => setSection('clubs')}>함께 읽기</button>
+      <button aria-pressed={section === 'feed'} onClick={() => setSection('feed')}>피드</button>
     </div>
   );
 
-  if (section === 'clubs') {
+  if (section === 'feed') {
     return (
       <div>
         {sections}
-        <Clubs myId={myId} shelf={shelf} invite={invite} onInviteUsed={onInviteUsed} />
+        {renderFeed(() => setSection('quotes'))}
       </div>
     );
   }
