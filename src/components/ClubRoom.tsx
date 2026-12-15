@@ -27,14 +27,25 @@ interface Props {
   onDelete: () => Promise<void>;
 }
 
+// 모임장이 골라 쓰는 질문 카드. 눌러서 발제 칸에 넣고, 책에 맞게 고쳐 올린다
+const PROMPTS = [
+  '가장 인상 깊었던 장면은 어디였나요?',
+  '마음에 들었던 인물과, 그 이유는 무엇인가요?',
+  '읽으면서 생각이 바뀐 부분이 있었나요?',
+  '작가에게 한 가지를 물어볼 수 있다면 무엇을 묻고 싶나요?',
+  '이 책을 한 문장으로 말한다면?',
+  '내 경험과 이어지는 부분은 어디였나요?',
+];
+
 export const periodOf = (c: Club) =>
   c.start && c.end ? `${c.start} ~ ${c.end}` : c.start ? `${c.start}부터` : c.end ? `${c.end}까지` : '';
 
-function PostCard({ p, myId, isHost, isMember, onReply, onDeleteReply, onDelete }: {
+function PostCard({ p, myId, isHost, isMember, ask, onReply, onDeleteReply, onDelete }: {
   p: Post;
   myId: string;
   isHost: boolean;
   isMember: boolean;
+  ask: boolean; // 모임장이 올린 발제: 멤버들이 답하는 질문
   onReply: (body: string, parentId?: string) => Promise<void>;
   onDeleteReply: (id: string) => void;
   onDelete: () => void;
@@ -50,6 +61,7 @@ function PostCard({ p, myId, isHost, isMember, onReply, onDeleteReply, onDelete 
         <Avatar o={p.author} />
         <span className="pwho">
           <strong>{mine ? '나' : p.author.name}</strong>
+          {ask && <span className="askbadge">모임장 질문</span>}
           <span className="muted small">{ago(p.at)}</span>
         </span>
         {p.page && <span className="muted small">{p.page}쪽</span>}
@@ -63,7 +75,7 @@ function PostCard({ p, myId, isHost, isMember, onReply, onDeleteReply, onDelete 
 
       <div className="pacts">
         <button onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-          댓글{p.replies.length > 0 ? ` ${p.replies.length}` : ''}
+          {ask ? '답하기' : '댓글'}{p.replies.length > 0 ? ` ${p.replies.length}` : ''}
         </button>
         {(mine || isHost) && (
           <button className="link" onClick={async () => (await askConfirm('이 글을 삭제할까요? 댓글도 함께 지워져요.', { ok: '삭제', danger: true })) && onDelete()}>삭제</button>
@@ -177,7 +189,10 @@ export default function ClubRoom({ club, myId, shelf, onBack, onMember, onJoinPr
   };
 
   const current = KINDS.find((k) => k.value === kind)!;
-  const shown = posts?.filter((p) => p.kind === kind);
+  const isAsk = (p: Post) => p.kind === 'topic' && p.author.id === club.host.id;
+  // 모임장의 질문을 맨 위에 둔다
+  const shown = posts?.filter((p) => p.kind === kind).sort((a, z) => Number(isAsk(z)) - Number(isAsk(a)));
+  const unanswered = kind === 'topic' && isMember && !isHost ? (posts ?? []).filter((p) => isAsk(p) && !p.replies.some((r) => r.author.id === myId)).length : 0;
 
   return (
     <div className="room">
@@ -302,6 +317,25 @@ export default function ClubRoom({ club, myId, shelf, onBack, onMember, onJoinPr
             submit();
           }}
         >
+          {isHost && kind === 'topic' && (
+            <details className="promptcards">
+              <summary>질문 카드 고르기</summary>
+              <div role="group" aria-label="질문 카드">
+                {PROMPTS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={(e) => {
+                      setBody(q);
+                      e.currentTarget.closest('details')?.removeAttribute('open');
+                    }}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
           <textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
@@ -328,6 +362,7 @@ export default function ClubRoom({ club, myId, shelf, onBack, onMember, onJoinPr
         !locked && <p className="muted small">모임에 참여하면 글과 댓글을 쓸 수 있어요.</p>
       )}
 
+      {!locked && !showMeet && unanswered > 0 && <p className="asknote" role="status">아직 답하지 않은 모임장의 질문이 {unanswered}개 있어요.</p>}
       {!locked && !showMeet && posts === null && <Skeleton rows={2} />}
       {!locked && !showMeet && shown?.length === 0 && !error && (
         <div className="empty slim">
@@ -342,6 +377,7 @@ export default function ClubRoom({ club, myId, shelf, onBack, onMember, onJoinPr
           myId={myId}
           isHost={isHost}
           isMember={isMember}
+          ask={isAsk(p)}
           onReply={async (text, parentId) => {
             // 실패하면 입력한 댓글이 남도록 오류를 넘긴다
             if (!(await run(() => addReply(myId, p.id, text, parentId), '댓글을 저장하지 못했어요.'))) throw new Error('reply');

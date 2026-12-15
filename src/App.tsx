@@ -35,9 +35,12 @@ import BookViewer from './components/BookViewer';
 import SameBook from './components/SameBook';
 import LibraryFinder from './components/LibraryFinder';
 import Recommend from './components/Recommend';
+import AuthorBooks from './components/AuthorBooks';
+import TimerDialog, { TimerCard, TimerChip } from './components/TimerDialog';
+import { useTimer } from './timer';
 import RecommendTab from './components/RecommendTab';
 import Clubs from './components/Clubs';
-import type { LibBook } from './library';
+import { libraryAvailable, type LibBook } from './library';
 import AddBookDialog from './components/AddBookDialog';
 import { ConfirmHost } from './confirm';
 import Skeleton from './components/Skeleton';
@@ -74,6 +77,9 @@ function Main({ me }: { me: Me | null }) {
   const [same, setSame] = useState<{ isbn: string; title: string } | null>(null);
   const [libFind, setLibFind] = useState<{ isbn: string; title: string } | null>(null);
   const [rec, setRec] = useState<{ isbn: string; title: string } | null>(null);
+  const [authorOf, setAuthorOf] = useState<{ author: string; isbn: string } | null>(null);
+  const timer = useTimer(me?.id ?? null);
+  const [timerOpen, setTimerOpen] = useState(false);
   const [viewingPerson, setViewingPerson] = useState<Owner | null>(null);
   const [adding, setAdding] = useState<{ start?: string; end?: string; wish?: boolean } | null>(null);
   const wishes = useWishes(me?.id ?? null);
@@ -271,6 +277,7 @@ function Main({ me }: { me: Me | null }) {
           />
         )}
         {/* 설치 안내는 오늘의 문장보다 아래에 */}
+        {tab === 'today' && !loading && items.length > 0 && <TimerCard timer={timer} onOpen={() => setTimerOpen(true)} />}
         {tab === 'today' && !loading && <InstallHint />}
         {tab === 'shelf' && !loading && (
           <>
@@ -294,7 +301,7 @@ function Main({ me }: { me: Me | null }) {
           <Calendar items={items} onOpen={openMine} onRegister={(start, end) => setAdding({ start, end })} />
         )}
         {tab === 'wrapped' && !loading && <Wrapped items={items} social={socialStats} />}
-        {tab === 'recommend' && !loading && me && <RecommendTab items={items} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} />}
+        {tab === 'recommend' && !loading && me && <RecommendTab items={items} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} onLibrary={(isbn, title) => setLibFind({ isbn, title })} />}
         {tab === 'clubs' && me && (
           <Clubs myId={me.id} shelf={{ items, loading, add, update, open: openMine }} invite={invite} onInviteUsed={() => setInvite(null)} />
         )}
@@ -360,6 +367,10 @@ function Main({ me }: { me: Me | null }) {
           showVisibility={social}
           onSameBook={social ? () => setSame({ isbn: opened.isbn, title: opened.title }) : undefined}
           onRecommend={social ? () => setRec({ isbn: opened.isbn, title: opened.title }) : undefined}
+          onAuthor={() => setAuthorOf({ author: opened.author, isbn: opened.isbn })}
+          onLibrary={libraryAvailable ? () => setLibFind({ isbn: opened.isbn, title: opened.title }) : undefined}
+          onTimer={open.mine ? () => { timer.setBook(opened.id); setTimerOpen(true); } : undefined}
+          readCount={open.mine ? items.filter((x) => x.isbn === opened.isbn && !opened.isbn.startsWith('manual-')).length : undefined}
           onClose={() => setOpen(null)}
           onUpdate={(patch) => open.mine && update(opened.id, patch)}
           onDelete={() => {
@@ -370,9 +381,24 @@ function Main({ me }: { me: Me | null }) {
         />
       )}
 
+      {authorOf && (
+        <AuthorBooks
+          author={authorOf.author}
+          isbn={authorOf.isbn}
+          items={items}
+          wished={wishes.items.map((w) => w.isbn)}
+          onWish={wishFromHit}
+          onLibrary={(isbn, title) => setLibFind({ isbn, title })}
+          onOpenMine={(id) => {
+            setAuthorOf(null);
+            openMine(id);
+          }}
+          onClose={() => setAuthorOf(null)}
+        />
+      )}
       {libFind && <LibraryFinder isbn={libFind.isbn} title={libFind.title} onClose={() => setLibFind(null)} />}
       {rec && (
-        <Recommend isbn={rec.isbn} title={rec.title} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} onClose={() => setRec(null)} />
+        <Recommend isbn={rec.isbn} title={rec.title} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} onLibrary={(isbn, title) => setLibFind({ isbn, title })} onClose={() => setRec(null)} />
       )}
 
       {same && me && (
@@ -431,6 +457,7 @@ function Main({ me }: { me: Me | null }) {
           initialEnd={adding.end}
           showVisibility={social}
           wishing={adding.wish}
+          existing={items}
           onWish={(w) => {
             wishes.add(w);
             setAdding(null);
@@ -445,6 +472,8 @@ function Main({ me }: { me: Me | null }) {
           }}
         />
       )}
+      {timerOpen && <TimerDialog timer={timer} items={items} onPage={(id, page) => update(id, { currentPage: page })} onClose={() => setTimerOpen(false)} />}
+      {!timerOpen && <TimerChip timer={timer} onOpen={() => setTimerOpen(true)} />}
       <ConfirmHost />
     </div>
   );

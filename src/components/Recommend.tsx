@@ -9,6 +9,7 @@ interface Props {
   title: string;
   wished: string[]; // 이미 담은 책의 isbn
   onWish: (b: LibBook) => void;
+  onLibrary?: (isbn: string, title: string) => void;
   onClose: () => void;
 }
 
@@ -18,7 +19,7 @@ const TYPES = [
 ];
 
 /** 이 책과 함께 읽힌 책. 마음에 들면 읽고 싶은 책에 담는다 */
-export default function Recommend({ isbn, title, wished, onWish, onClose }: Props) {
+export default function Recommend({ isbn, title, wished, onWish, onLibrary, onClose }: Props) {
   useBack(true, onClose);
   useEscape(onClose);
   const [type, setType] = useState<'mania' | 'reader'>('mania');
@@ -72,6 +73,7 @@ export default function Recommend({ isbn, title, wished, onWish, onClose }: Prop
                     <button type="button" className={has ? 'ghost sm' : 'primary sm'} disabled={has} onClick={() => onWish(b)}>
                       {has ? '담았어요' : '읽고 싶은 책에 담기'}
                     </button>
+                    {onLibrary && <button type="button" className="ghost sm" onClick={() => onLibrary(b.isbn, b.title)}>도서관에서 찾기</button>}
                   </span>
                 </span>
               </li>

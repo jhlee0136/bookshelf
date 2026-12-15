@@ -16,9 +16,10 @@ interface Props {
   showVisibility?: boolean;
   onWish?: (w: Wish) => void; // 있으면 '읽고 싶은 책에 담기'를 고를 수 있다
   wishing?: boolean; // 읽고 싶은 책 목록에서 열었을 때
+  existing?: Reading[]; // 내 책장. 같은 책을 또 꽂으려는지 알아보는 데 쓴다
 }
 
-export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSave, showVisibility, onWish, wishing }: Props) {
+export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSave, showVisibility, onWish, wishing, existing = [] }: Props) {
   useBack(true, onCancel);
   useEscape(onCancel);
   const [query, setQuery] = useState(''); // 제목·작가·출판사 또는 ISBN
@@ -82,6 +83,16 @@ export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSa
     setCover(h.cover);
     fill(h.isbn, h);
   };
+
+  // 같은 책(ISBN)이 이미 책장에 있으면 알려 준다. 다시 읽는 책이면 그대로 꽂을 수 있다
+  const dups = manual || !isbn ? [] : existing.filter((r) => r.isbn === isbn);
+  const dupNote = (() => {
+    if (dups.length === 0) return '';
+    const last = [...dups].sort((a, z) => (z.endDate || z.startDate).localeCompare(a.endDate || a.startDate))[0];
+    const times = dups.length > 1 ? `${dups.length}번 꽂혀 있고, ` : '';
+    const when = !last.startDate && !last.endDate ? '날짜 없이 꽂혀 있어요' : last.endDate ? `마지막으로 ${last.endDate}에 다 읽었어요` : `${last.startDate}부터 읽는 중이에요`;
+    return wishing ? `이미 책장에 있는 책이에요. ${times}${when}.` : `이미 책장에 있는 책이에요. ${times}${when}. 다시 읽는 거라면 그대로 꽂아 주세요.`;
+  })();
 
   const canSave = isbn && title.trim() && (!start || !end || end >= start);
   const canWish = !!(isbn && title.trim());
@@ -163,6 +174,7 @@ export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSa
         {search.hits?.length === 0 && !search.more && <p className="warn">검색 결과가 없어요. 검색어를 줄여서 다시 찾아 보세요.</p>}
         <BookHits search={search} onChoose={choose} />
 
+        {dupNote && <p className="dupnote" role="status">{dupNote}</p>}
         {status === 'not_found' && <p className="warn">책 정보를 찾지 못했어요. 직접 입력해 주세요.</p>}
         {status === 'no_key' && <p className="warn">도서 API 키가 설정되지 않았어요. 직접 입력해 주세요.</p>}
         {status === 'error' && <p className="warn">조회 중 문제가 생겼어요. 잠시 후 다시 시도하거나 직접 입력해 주세요.</p>}
@@ -241,7 +253,7 @@ export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSa
               읽고 싶은 책에 담기
             </button>
           )}
-          <button type="submit" className="primary" disabled={wishing ? !canWish : !canSave}>{wishing ? '담기' : '책장에 꽂기'}</button>
+          <button type="submit" className="primary" disabled={wishing ? !canWish : !canSave}>{wishing ? '담기' : dups.length > 0 ? '다시 읽기로 꽂기' : '책장에 꽂기'}</button>
         </div>
       </form>
     </div>

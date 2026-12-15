@@ -21,6 +21,10 @@ interface Props {
   showVisibility?: boolean; // 로그인 모드에서만 공개 범위 선택
   onSameBook?: () => void; // 같은 책을 읽은 다른 사람 보기
   onRecommend?: () => void; // 이 책과 함께 읽힌 책
+  onAuthor?: () => void; // 이 작가의 다른 책
+  onLibrary?: () => void; // 도서관에서 빌릴 수 있는지
+  onTimer?: () => void; // 타이머를 켜고 읽기
+  readCount?: number; // 같은 책을 책장에 꽂은 횟수(다시 읽은 책이면 2 이상)
 }
 
 // 책장에서 꺼내짐(pull) → 표지가 정면으로(cover) → 표지와 속지가 차례로 넘어가며 펼쳐짐(open)
@@ -29,7 +33,7 @@ type Stage = 'pull' | 'cover' | 'open';
 const COVER_HOLD = 500; // 표지를 보여 주는 시간(ms)
 const LEAVES = [0, 1, 2, 3, 4]; // 넘어가는 속지 수 (마지막 장 뒷면이 정보 페이지)
 
-export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, readOnly, ownerName, showVisibility, onSameBook, onRecommend }: Props) {
+export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, readOnly, ownerName, showVisibility, onSameBook, onRecommend, onAuthor, onLibrary, onTimer, readCount }: Props) {
   const [stage, setStage] = useState<Stage>('pull');
   const [quote, setQuote] = useState('');
   const [page, setPage] = useState('');
@@ -140,10 +144,12 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
       <header className="cardhead">
         <h3>{r.title}</h3>
         <p className="by">{r.author}</p>
-        {(onSameBook || onRecommend) && !r.isbn.startsWith('manual-') && (
+        {(onSameBook || onRecommend || onAuthor || onLibrary) && !r.isbn.startsWith('manual-') && (
           <p className="samelinks">
             {onSameBook && <button type="button" className="link samelink" onClick={onSameBook}>읽은 사람들</button>}
             {onRecommend && <button type="button" className="link samelink" onClick={onRecommend}>함께 읽힌 책</button>}
+            {onAuthor && r.author && <button type="button" className="link samelink" onClick={onAuthor}>작가의 다른 책</button>}
+            {onLibrary && !done && <button type="button" className="link samelink" onClick={onLibrary}>도서관에서 찾기</button>}
           </p>
         )}
       </header>
@@ -173,12 +179,42 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
             }}
           />
         )}
-        {r.pages ? (
+        {readCount && readCount > 1 ? (
           <div>
-            <dt>쪽수</dt>
-            <dd>{r.pages}쪽</dd>
+            <dt>읽은 횟수</dt>
+            <dd>{readCount}번 읽은 책</dd>
           </div>
         ) : null}
+        {readOnly ? (
+          r.pages ? (
+            <div>
+              <dt>쪽수</dt>
+              <dd>{r.pages}쪽</dd>
+            </div>
+          ) : null
+        ) : (
+          <div>
+            <dt>쪽수</dt>
+            <dd>
+              <label className="pagenow">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={100000}
+                  value={r.pages ?? ''}
+                  placeholder="모름"
+                  aria-label="전체 쪽수"
+                  onChange={(e) => {
+                    const n = Math.floor(Number(e.target.value));
+                    onUpdate({ pages: n >= 1 ? Math.min(n, 100000) : null });
+                  }}
+                />
+                쪽
+              </label>
+            </dd>
+          </div>
+        )}
         {!done && (!readOnly || r.currentPage) && (
           <div>
             <dt>읽은 쪽</dt>
@@ -277,9 +313,12 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
       ) : readOnly ? (
         <p className="muted">아직 읽는 중입니다.</p>
       ) : (
-        <button className="stamp wide" onClick={() => onUpdate({ endDate: todayStr() })}>
-          다 읽었어요
-        </button>
+        <div className="readacts">
+          {onTimer && <button type="button" className="ghost" onClick={onTimer}>타이머로 읽기</button>}
+          <button className="stamp wide" onClick={() => onUpdate({ endDate: todayStr() })}>
+            다 읽었어요
+          </button>
+        </div>
       )}
 
       {!readOnly && (

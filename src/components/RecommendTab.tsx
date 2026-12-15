@@ -9,6 +9,7 @@ interface Props {
   items: Reading[]; // 내 책장
   wished: string[]; // 읽고 싶은 책의 isbn
   onWish: (b: LibBook) => void;
+  onLibrary: (isbn: string, title: string) => void;
 }
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ok'; data: T };
@@ -31,7 +32,7 @@ function useLoad<T>(run: (() => Promise<T>) | null, deps: unknown[]): [Load<T>, 
   return [state, () => setTries((n) => n + 1)];
 }
 
-function BookLine({ b, has, onWish, note }: { b: LibBook; has: boolean; onWish: (b: LibBook) => void; note?: string }) {
+function BookLine({ b, has, onWish, onLibrary, note }: { b: LibBook; has: boolean; onWish: (b: LibBook) => void; onLibrary: (isbn: string, title: string) => void; note?: string }) {
   return (
     <li>
       <span className="nthumb">
@@ -40,6 +41,7 @@ function BookLine({ b, has, onWish, note }: { b: LibBook; has: boolean; onWish: 
       <span className="ninfo">
         <strong>{b.title}</strong>
         <span className="muted small">{b.author}{note ? `, ${note}` : ''}</span>
+        <button type="button" className="link libfindlink" onClick={() => onLibrary(b.isbn, b.title)}>도서관에서 찾기</button>
       </span>
       <button type="button" className={has ? 'ghost sm' : 'primary sm'} disabled={has} onClick={() => onWish(b)}>{has ? '담았어요' : '담기'}</button>
     </li>
@@ -63,7 +65,7 @@ function Status({ s, empty, onRetry }: { s: Load<unknown[]>; empty: string; onRe
 }
 
 /** 내 서재의 '추천': 읽은 책과 함께 읽힌 책, 요즘 뜨는 책, 많이 빌려 읽는 책 */
-export default function RecommendTab({ items, wished, onWish }: Props) {
+export default function RecommendTab({ items, wished, onWish, onLibrary }: Props) {
   const [type, setType] = useState<'mania' | 'reader'>('mania');
   const [place] = usePlace();
   const [scope, setScope] = useState<'all' | 'mine'>('all');
@@ -112,7 +114,7 @@ export default function RecommendTab({ items, wished, onWish }: Props) {
                 {shown.length === 0 ? (
                   <p className="muted small">추천할 책이 아직 없어요.</p>
                 ) : (
-                  <ul>{shown.map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} />)}</ul>
+                  <ul>{shown.map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} onLibrary={onLibrary} />)}</ul>
                 )}
               </div>
             );
@@ -123,7 +125,7 @@ export default function RecommendTab({ items, wished, onWish }: Props) {
         <h2 id="hot-h">요즘 뜨는 책</h2>
         <p className="muted small">최근 대출이 빠르게 늘어난 책이에요.</p>
         <Status s={hot as Load<unknown[]>} empty="아직 보여 드릴 책이 없어요." onRetry={retryHot} />
-        {hot.status === 'ok' && <ul>{hot.data.filter((b) => !mine.includes(b.isbn)).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} />)}</ul>}
+        {hot.status === 'ok' && <ul>{hot.data.filter((b) => !mine.includes(b.isbn)).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} onLibrary={onLibrary} />)}</ul>}
       </section>
 
       <section aria-labelledby="pop-h">
@@ -135,7 +137,7 @@ export default function RecommendTab({ items, wished, onWish }: Props) {
         </div>
         {!place.region && <p className="muted small">읽고 싶은 책의 ‘도서관에서 찾기’에서 지역을 고르면, 내 지역의 인기 책도 볼 수 있어요.</p>}
         <Status s={pop as Load<unknown[]>} empty="아직 보여 드릴 책이 없어요." onRetry={retryPop} />
-        {pop.status === 'ok' && <ul>{pop.data.filter((b) => !mine.includes(b.isbn)).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} note={b.loans ? `${b.loans.toLocaleString()}회 대출` : undefined} />)}</ul>}
+        {pop.status === 'ok' && <ul>{pop.data.filter((b) => !mine.includes(b.isbn)).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} onLibrary={onLibrary} note={b.loans ? `${b.loans.toLocaleString()}회 대출` : undefined} />)}</ul>}
       </section>
 
       <p className="credit">도서관 정보나루 (최근 36개월 대출 기록 기준)</p>

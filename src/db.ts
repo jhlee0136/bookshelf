@@ -46,7 +46,7 @@ function toReading(row: Row): Reading {
     isbn: row.isbn,
     title: b.title ?? '',
     author: b.author ?? '',
-    pages: b.pages ?? null,
+    pages: row.pages ?? b.pages ?? null, // 내가 적은 쪽수가 우선
     cover: b.cover_url ?? '',
     kdc: row.kdc ?? undefined,
     startDate: row.start_date ?? '',
@@ -96,6 +96,7 @@ const COLS: Record<string, string> = {
   startDate: 'start_date',
   endDate: 'end_date',
   currentPage: 'current_page',
+  pages: 'pages',
   rating: 'rating',
   review: 'review',
   kdc: 'kdc',

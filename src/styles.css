@@ -1544,3 +1544,60 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 /* 다시 시도 */
 .retry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .retry p { margin: 0; }
+
+/* ---------- 독서 타이머(뽀모도로) ---------- */
+.timercard { max-width: 600px; margin: var(--space-xl) auto 0; padding: var(--space-md) var(--space-lg); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); border: 1px solid var(--line); border-radius: var(--ctl); background: var(--paper); color: var(--ink); }
+.timercard h3 { margin: 0 0 var(--space-3xs); font-family: var(--serif); font-weight: 400; font-size: 18px; }
+.timercard p { margin: 0; line-height: 1.5; word-break: keep-all; }
+.timerbox { text-align: center; }
+.timerbox .timerbook { text-align: left; }
+.timerbox .timerpick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.ring { position: relative; width: 240px; max-width: 100%; aspect-ratio: 1; margin: var(--space-xs) auto; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ringtrack, .ringbar { fill: none; stroke-width: 5; }
+.ringtrack { stroke: var(--line); }
+.ringbar { stroke: var(--accent); stroke-linecap: round; }
+.ring.rest .ringbar { stroke: var(--muted); }
+.ringtext { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-3xs); }
+.ringphase { font-size: 14px; color: var(--muted); }
+.ringtime { font-family: var(--serif); font-weight: 300; font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.ringround { font-size: 12.5px; color: var(--muted); }
+.timerdone { margin: 0; padding: var(--space-sm) var(--space-md); border-radius: var(--ctl); border: 1px solid var(--line); font-size: 14px; line-height: 1.6; display: grid; gap: var(--space-xs); text-align: left; }
+.timerdone p { margin: 0; }
+.timerdone .inline { display: flex; gap: var(--space-xs); }
+.timerstats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); padding-top: var(--space-xs); border-top: 1px solid var(--line); }
+.timerstats div { display: grid; gap: var(--space-3xs); }
+.timerstats dt { font-size: 12.5px; color: var(--muted); }
+.timerstats dd { margin: 0; font-family: var(--serif); font-size: 20px; font-variant-numeric: tabular-nums; }
+.timerchip { position: fixed; right: var(--space-md); bottom: var(--space-md); z-index: 9; min-height: var(--tap); padding: 0 var(--space-md); display: inline-flex; align-items: center; gap: var(--space-xs); border-radius: 999px; background: var(--ink); color: var(--paper); box-shadow: 0 8px 20px -10px var(--k-2a241a77); }
+.timerchip strong { font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (max-width: 700px) {
+  .timerchip { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .timercard { padding: var(--space-md); }
+}
+
+/* 책 정보: 읽는 중인 책의 버튼 줄, 작가·도서관 링크 */
+.readacts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-xs); }
+.readacts .ghost, .readacts .stamp { min-height: var(--tap); align-self: stretch; display: inline-flex; align-items: center; justify-content: center; }
+.samelinks { flex-wrap: wrap; gap: 0 var(--space-md); }
+.samelinks .samelink { min-height: 36px; }
+.libfindlink { align-self: flex-start; padding-left: 0; min-height: 32px; font-size: 12.5px; }
+
+/* 같은 책을 또 꽂으려 할 때 */
+.dupnote { margin: 0; padding: var(--space-xs) var(--space-sm); border-radius: var(--ctl); border: 1px solid var(--line); font-size: 13.5px; line-height: 1.6; word-break: keep-all; }
+.subhead { margin: var(--space-xs) 0 0; font-family: var(--serif); font-weight: 400; font-size: 16px; text-align: left; }
+
+/* 함께 읽기: 모임장의 질문 카드 */
+.promptcards summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-md); border: 1px solid var(--line); border-radius: var(--ctl); font-size: 14px; }
+.promptcards summary::-webkit-details-marker { display: none; }
+.promptcards[open] summary { border-color: var(--ink); }
+.promptcards > div { display: grid; gap: var(--space-xs); margin-top: var(--space-xs); }
+.promptcards button { text-align: left; white-space: normal; min-height: var(--tap); padding: var(--space-xs) var(--space-sm); border: 1px dashed var(--line); border-radius: var(--ctl); font-size: 14px; line-height: 1.5; word-break: keep-all; }
+.promptcards button:hover { border-color: var(--ink); }
+.askbadge { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-xs); border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font-size: 12px; font-weight: 600; }
+.asknote { margin: 0 0 var(--space-sm); padding: var(--space-xs) var(--space-sm); border-radius: var(--ctl); border: 1px solid var(--line); font-size: 13.5px; }
+@media (max-height: 860px) {
+  .ring { width: 200px; }
+  .ringtime { font-size: 46px; }
+  .timerbox { gap: var(--space-sm); }
+}
