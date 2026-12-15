@@ -13,9 +13,29 @@ interface Props {
   readings: Reading[];
 }
 
-/** 프로필 설정 안의 '계정 관리': 알림 종류, 내 기록 내려받기, 차단한 사람, 계정 삭제 */
-export default function AccountSettings({ uid, readings }: Props) {
+/** 휴대폰 알림으로 받을 소식을 종류별로 켜고 끈다. 프로필 설정에서 바로 보이도록 접히는 '계정 관리' 밖에 둔다 */
+export function NotifyKinds({ uid }: { uid: string }) {
   const { prefs, error: prefError, set } = useNotifyPrefs(uid);
+  return (
+    <section className="account notikinds" aria-labelledby="acc-noti">
+      <h3 id="acc-noti">휴대폰 알림으로 받을 소식</h3>
+      {prefs ? (
+        <div className="toggles">
+          <Toggle label="팔로우·좋아요·댓글" on={prefs.social} onChange={(v) => set('social', v)} />
+          <Toggle label="모임 소식" on={prefs.club} onChange={(v) => set('club', v)} />
+          <Toggle label="메시지" on={prefs.message} onChange={(v) => set('message', v)} />
+        </div>
+      ) : (
+        <p className="muted small">불러오는 중…</p>
+      )}
+      {prefError && <p className="warn" role="alert">{prefError}</p>}
+      <p className="muted small">끈 소식도 앱 안의 알림 목록에는 남아요.</p>
+    </section>
+  );
+}
+
+/** 프로필 설정 안의 '계정 관리': 내 기록 내려받기, 차단한 사람, 계정 삭제 */
+export default function AccountSettings({ uid, readings }: Props) {
   const blocked = blockedPeople();
   const [err, setErr] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -56,21 +76,6 @@ export default function AccountSettings({ uid, readings }: Props) {
   return (
     <details className="account">
       <summary>계정 관리</summary>
-
-      <section aria-labelledby="acc-noti">
-        <h3 id="acc-noti">휴대폰 알림으로 받을 소식</h3>
-        {prefs ? (
-          <div className="toggles">
-            <Toggle label="팔로우·좋아요·댓글" on={prefs.social} onChange={(v) => set('social', v)} />
-            <Toggle label="모임 소식" on={prefs.club} onChange={(v) => set('club', v)} />
-            <Toggle label="메시지" on={prefs.message} onChange={(v) => set('message', v)} />
-          </div>
-        ) : (
-          <p className="muted small">불러오는 중…</p>
-        )}
-        {prefError && <p className="warn" role="alert">{prefError}</p>}
-        <p className="muted small">끈 소식도 앱 안의 알림 목록에는 남아요.</p>
-      </section>
 
       <section aria-labelledby="acc-export">
         <h3 id="acc-export">내 기록 내려받기</h3>

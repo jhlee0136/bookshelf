@@ -4,7 +4,7 @@ import { useSwipeDown } from '../swipe';
 import InstallHint from './InstallHint';
 import Privacy from './Privacy';
 import PushSetting from './PushSetting';
-import AccountSettings from './AccountSettings';
+import AccountSettings, { NotifyKinds } from './AccountSettings';
 import type { Reading } from '../types';
 import { supabase } from '../supabase';
 import { useEffect, useState } from 'react';
@@ -162,6 +162,7 @@ export default function ProfileDialog({ profile, first, onSave, onClose, onSignO
 
         {err && <p className="warn">{err}</p>}
         {!first && <PushSetting />}
+        {!first && supabase && <NotifyKinds uid={profile.id} />}
         {!first && <InstallHint always />}
         {!first && supabase && <AccountSettings uid={profile.id} readings={readings} />}
 

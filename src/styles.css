@@ -1489,3 +1489,6 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 /* 높이 규칙: 대화상자·폼의 큰 버튼은 44px, 목록 한 줄 안의 작은 버튼은 36px */
 .followrow .ghost, .exportrow .ghost, .account .ghost, .safety .ghost, .placepick .primary { min-height: var(--tap); }
 .wishbtns .link { min-height: 36px; }
+
+/* 알림 종류 스위치는 접히는 '계정 관리' 밖에서 바로 보인다 */
+.notikinds { display: grid; gap: var(--space-xs); padding-bottom: var(--space-sm); }
