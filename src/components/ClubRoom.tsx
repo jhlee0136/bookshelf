@@ -49,7 +49,7 @@ function PostCard({ p, myId, isHost, isMember, onReply, onDeleteReply, onDelete 
           <strong>{mine ? '나' : p.author.name}</strong>
           <span className="muted small">{ago(p.at)}</span>
         </span>
-        {p.page && <span className="muted small">p.{p.page}</span>}
+        {p.page && <span className="muted small">{p.page}쪽</span>}
       </header>
 
       {hidden ? (

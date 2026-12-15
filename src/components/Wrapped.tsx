@@ -148,7 +148,7 @@ function slides(s: YearStats, social: SocialStats | null | undefined, copy: () =
         <>
           <p className="s-eyebrow">수집한 문장 {s.quoteCount}개 중에서</p>
           <blockquote className="s-quote">{s.featured.text}</blockquote>
-          <p className="s-sub">— {s.featured.title}{s.featured.page ? `, p.${s.featured.page}` : ''}</p>
+          <p className="s-sub">— {s.featured.title}{s.featured.page ? `, ${s.featured.page}쪽` : ''}</p>
         </>
       ),
     });

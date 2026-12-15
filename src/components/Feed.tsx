@@ -63,7 +63,7 @@ function Card({ it, myId, onLike, onComment, onDeleteComment, onOpenBook }: { it
       {quote && (
         <blockquote className="fquote">
           {quote.text}
-          {quote.page ? <cite> p.{quote.page}</cite> : null}
+          {quote.page ? <cite> {quote.page}쪽</cite> : null}
         </blockquote>
       )}
       {quote?.note && <p className="mynote">{quote.note}</p>}

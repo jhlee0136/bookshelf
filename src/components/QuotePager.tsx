@@ -134,7 +134,7 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
               </>
             )}
             <div className="qmeta">
-              <span>{q.page ? `p.${q.page}` : ''}</span>
+              <span>{q.page ? `${q.page}쪽` : ''}</span>
               {!readOnly && editing !== q.id && (
                 <span className="qtools">
                   <button className="link" onClick={() => setSharing(true)}>카드로 공유</button>

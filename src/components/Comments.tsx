@@ -57,7 +57,7 @@ export default function Comments({ comments, myId, ownerIsMe, onSend, onDelete, 
         }}
       >
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="댓글 남기기" aria-label="댓글 입력" />
-        <button className="primary sm" disabled={!text.trim() || busy}>등록</button>
+        <button className="primary sm" disabled={!text.trim() || busy}>올리기</button>
       </form>
       )}
     </div>

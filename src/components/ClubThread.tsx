@@ -33,7 +33,7 @@ function Box({ placeholder, onSend, onCancel }: { placeholder: string; onSend: (
     >
       <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={placeholder} aria-label={placeholder} autoFocus={!!onCancel} />
       {onCancel && <button type="button" className="link" onClick={onCancel}>취소</button>}
-      <button className="primary sm" disabled={!text.trim() || busy}>등록</button>
+      <button className="primary sm" disabled={!text.trim() || busy}>올리기</button>
     </form>
   );
 }
