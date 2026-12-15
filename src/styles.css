@@ -1492,3 +1492,8 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 
 /* 알림 종류 스위치는 접히는 '계정 관리' 밖에서 바로 보인다 */
 .notikinds { display: grid; gap: var(--space-xs); padding-bottom: var(--space-sm); }
+
+/* 공개 범위 줄: 이름표는 줄바꿈하지 않고, 선택 버튼이 남은 폭을 쓴다 */
+.visfield > span, .visfield > label { flex: none; white-space: nowrap; }
+.visfield .vispick { flex: 1 1 0; min-width: 0; width: auto; }
+.visfield .vispick button { padding: 0 var(--space-xs); white-space: nowrap; }
