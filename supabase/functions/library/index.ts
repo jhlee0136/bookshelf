@@ -35,7 +35,10 @@ async function call(path, params, key) {
       const res = await fetch(`${scheme}://data4library.kr/api/${path}?${qs}`, { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error(`status ${res.status}`);
       const data = await res.json();
-      return data?.response ?? data;
+      const r = data?.response ?? data;
+      // 인증이 안 되거나 지역·날짜가 틀리면 HTTP 200 으로 error 를 돌려준다
+      if (r?.error) throw new Error(`api ${r.errCode ?? ''} ${r.error}`);
+      return r;
     } catch (e) {
       lastErr = e;
     }
@@ -143,8 +146,10 @@ export async function handle(params, env) {
       return json(await cached(`hot:${today()}`, 3 * 3600_000, () => hot(key)), 200, 1800);
     }
     return json({ error: 'bad_request' }, 400);
-  } catch {
-    return json({ error: 'upstream' }, 502);
+  } catch (e) {
+    // 원인을 알 수 있게 짧게 알려 준다. 주소에 인증키가 섞여 있을 수 있어 가려서 내보낸다
+    const detail = String(e?.message ?? e).replace(/authKey=[^&\s)'"]*/gi, 'authKey=***').slice(0, 200);
+    return json({ error: 'upstream', detail }, 502);
   }
 }
 
