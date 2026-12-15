@@ -260,7 +260,6 @@ export default function Wrapped({ items, social }: Props) {
 
   return (
     <div>
-      <p className="eyebrow">책말 결산</p>
       <h2 className="exh">한 해의 독서를 돌아보세요.</h2>
       <div className="wlist">
         {years.map((y) => {
