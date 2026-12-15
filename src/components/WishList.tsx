@@ -1,4 +1,5 @@
 import type { Wish } from '../wishes';
+import { askConfirm } from '../confirm';
 
 interface Props {
   items: Wish[];
@@ -34,7 +35,7 @@ export default function WishList({ items, error, onFind, onStart, onRemove, onLi
                   <span className="wishbtns">
                     <button className="primary sm" onClick={() => onStart(w)}>읽기 시작</button>
                     <button className="ghost sm" onClick={() => onLibrary(w)}>도서관에서 찾기</button>
-                    <button className="link" onClick={() => confirm(`‘${w.title}’을(를) 목록에서 뺄까요?`) && onRemove(w.isbn)}>빼기</button>
+                    <button className="link" onClick={async () => (await askConfirm(`‘${w.title}’을(를) 목록에서 뺄까요?`, { ok: '빼기' })) && onRemove(w.isbn)}>빼기</button>
                   </span>
                 </span>
               </li>

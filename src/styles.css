@@ -1511,3 +1511,11 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
   .top .headwrap, .top .themebtn { width: var(--tap); }
   .top .headwrap + .headwrap, .top .headwrap + .themebtn { margin-left: calc(var(--space-sm) - var(--space-lg)); }
 }
+
+/* 확인 대화상자: 다른 팝업 위에, 작고 단순하게 */
+.overlay.confirm-ov { z-index: 40; }
+.confirmbox { width: min(360px, 100%); display: grid; gap: var(--space-md); }
+.confirmbox p { margin: 0; font-size: 16px; line-height: 1.6; word-break: keep-all; }
+
+/* 추천 탭 제목도 다른 화면처럼 명조체로 */
+.recotab h2 { font-family: var(--serif); font-weight: 400; font-size: 22px; }

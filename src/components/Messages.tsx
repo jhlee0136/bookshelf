@@ -5,6 +5,7 @@ import type { useMessages } from '../social';
 import { Avatar, ago } from './people';
 import SwipeRow from './SwipeRow';
 import SafetyButton from './SafetyButton';
+import { askConfirm } from '../confirm';
 
 interface Props {
   dm: ReturnType<typeof useMessages>;
@@ -23,7 +24,7 @@ export default function Messages({ dm, partner, onOpen, onPerson, onExplore, myI
   const [swiped, setSwiped] = useState(''); // 삭제 버튼이 나와 있는 줄
   const [failed, setFailed] = useState(false);
   const remove = async (o: Owner) => {
-    if (!confirm(`${o.name}님과의 대화를 삭제할까요? 내 화면에서만 지워지고, 상대방에게는 남아요.`)) return setSwiped('');
+    if (!(await askConfirm(`${o.name}님과의 대화를 삭제할까요? 내 화면에서만 지워지고, 상대방에게는 남아요.`, { ok: '삭제', danger: true }))) return setSwiped('');
     setFailed(false);
     try {
       await dm.remove(o.id);

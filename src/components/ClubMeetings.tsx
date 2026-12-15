@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { todayStr } from '../lib';
 import { confirmMeeting, createMeeting, deleteMeeting, nextMeeting, sameDay, setVote, when, type Meeting, type useMeetings } from '../meetings';
+import { askConfirm } from '../confirm';
 
 interface Props {
   clubId: string;
@@ -137,7 +138,7 @@ export default function ClubMeetings({ clubId, myId, isHost, meetings }: Props) 
                 {manage && !m.confirmed && (
                   <button
                     className={o.voters.length === top && top > 0 ? 'primary sm' : 'ghost sm'}
-                    onClick={() => confirm(`${when(o.at)}로 모임일을 확정할까요?`) && run(() => confirmMeeting(m.id, o.id), '확정하지 못했어요.')}
+                    onClick={async () => (await askConfirm(`${when(o.at)}로 모임일을 확정할까요?`, { ok: '확정' })) && run(() => confirmMeeting(m.id, o.id), '확정하지 못했어요.')}
                   >
                     확정
                   </button>
@@ -152,7 +153,7 @@ export default function ClubMeetings({ clubId, myId, isHost, meetings }: Props) 
         {manage && (
           <div className="meetacts">
             {m.confirmed && <button className="link" onClick={() => run(() => confirmMeeting(m.id, null), '바꾸지 못했어요.')}>다시 투표하기</button>}
-            <button className="link" onClick={() => confirm('이 약속을 삭제할까요?') && run(() => deleteMeeting(m.id), '삭제하지 못했어요.')}>삭제</button>
+            <button className="link" onClick={async () => (await askConfirm('이 약속을 삭제할까요?', { ok: '삭제', danger: true })) && run(() => deleteMeeting(m.id), '삭제하지 못했어요.')}>삭제</button>
           </div>
         )}
       </article>

@@ -92,3 +92,6 @@
 .lshelf { position: relative; }
 [data-theme='night'] .lshelf { box-shadow: 0 12px 18px -12px var(--k-000c); padding-right: 98px; }
 [data-theme='night'] .yearsel { border-color: var(--k-4a585f); }
+
+/* 되돌릴 수 없는 동작의 채운 버튼은 밤에도 붉게 */
+[data-theme='night'] .primary.danger, [data-theme='night'] .primary.danger:hover:not(:disabled) { background: var(--color-danger); border-color: var(--color-danger); }

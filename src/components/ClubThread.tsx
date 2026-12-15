@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Reply } from '../clubs';
 import { Avatar, ago } from './people';
 import SafetyButton from './SafetyButton';
+import { askConfirm } from '../confirm';
 
 interface Props {
   replies: Reply[];
@@ -58,7 +59,7 @@ export default function ClubThread({ replies, myId, isHost, canWrite, onSend, on
           {(r.author.id === myId || isHost) && (
             <button
               className="muted"
-              onClick={() => confirm(childrenOf(r.id).length ? '이 댓글을 삭제할까요? 답글도 함께 지워져요.' : '이 댓글을 삭제할까요?') && onDelete(r.id)}
+              onClick={async () => (await askConfirm(childrenOf(r.id).length ? '이 댓글을 삭제할까요? 답글도 함께 지워져요.' : '이 댓글을 삭제할까요?', { ok: '삭제', danger: true })) && onDelete(r.id)}
             >
               삭제
             </button>

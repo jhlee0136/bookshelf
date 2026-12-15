@@ -39,6 +39,7 @@ import RecommendTab from './components/RecommendTab';
 import Clubs from './components/Clubs';
 import type { LibBook } from './library';
 import AddBookDialog from './components/AddBookDialog';
+import { ConfirmHost } from './confirm';
 
 type Tab = 'noti' | 'dm' | 'today' | 'shelf' | 'calendar' | 'explore' | 'wrapped' | 'recommend' | 'clubs';
 
@@ -442,6 +443,7 @@ function Main({ me }: { me: Me | null }) {
           }}
         />
       )}
+      <ConfirmHost />
     </div>
   );
 }

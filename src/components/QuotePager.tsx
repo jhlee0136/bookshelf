@@ -4,6 +4,7 @@ import { Toggle } from './Toggles';
 import ShareCard from './ShareCard';
 import { PUBLIC_MAX_LEN, PUBLIC_NOTICE, THOUGHT_MAX_LEN, publicBlock } from '../quoteRules';
 import CharCount from './CharCount';
+import { askConfirm } from '../confirm';
 
 interface Props {
   quotes: Quote[];
@@ -147,7 +148,7 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
                   >
                     고치기
                   </button>
-                  <button className="link" onClick={() => confirm('이 문장을 삭제할까요?') && onDelete(q.id)}>
+                  <button className="link" onClick={async () => (await askConfirm('이 문장을 삭제할까요?', { ok: '삭제', danger: true })) && onDelete(q.id)}>
                     삭제
                   </button>
                 </span>

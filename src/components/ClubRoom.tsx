@@ -11,6 +11,7 @@ import QuoteScanner from './QuoteScanner';
 import ClubMeetings from './ClubMeetings';
 import { nextMeeting, useMeetings, when } from '../meetings';
 import { Toggle } from './Toggles';
+import { askConfirm } from '../confirm';
 
 interface Props {
   club: Club;
@@ -64,7 +65,7 @@ function PostCard({ p, myId, isHost, isMember, onReply, onDeleteReply, onDelete 
           댓글{p.replies.length > 0 ? ` ${p.replies.length}` : ''}
         </button>
         {(mine || isHost) && (
-          <button className="link" onClick={() => confirm('이 글을 삭제할까요? 댓글도 함께 지워져요.') && onDelete()}>삭제</button>
+          <button className="link" onClick={async () => (await askConfirm('이 글을 삭제할까요? 댓글도 함께 지워져요.', { ok: '삭제', danger: true })) && onDelete()}>삭제</button>
         )}
         <SafetyButton who={p.author} myId={myId} type="club_post" target={p.id} />
       </div>
@@ -203,12 +204,12 @@ export default function ClubRoom({ club, myId, shelf, onBack, onMember, onJoinPr
         {isHost ? (
           <>
             <button className="link" onClick={() => setEditing(true)}>정보 수정</button>
-            <button className="link danger" onClick={() => confirm('모임을 삭제할까요? 모든 글과 댓글이 함께 지워져요.') && onDelete()}>
+            <button className="link danger" onClick={async () => (await askConfirm('모임을 삭제할까요? 모든 글과 댓글이 함께 지워져요.', { ok: '삭제', danger: true })) && onDelete()}>
               모임 삭제
             </button>
           </>
         ) : isMember ? (
-          <button className="ghost" onClick={() => confirm('이 모임에서 나갈까요?') && onMember(false)}>참여 중</button>
+          <button className="ghost" onClick={async () => (await askConfirm('이 모임에서 나갈까요?', { ok: '나가기' })) && onMember(false)}>참여 중</button>
         ) : waiting || club.isPrivate ? null : club.needsApproval ? (
           <button className="primary" onClick={() => onRequest(true)}>참여 신청하기</button>
         ) : (
@@ -228,7 +229,7 @@ export default function ClubRoom({ club, myId, shelf, onBack, onMember, onJoinPr
                 {u.handle && <span className="muted small">@{u.handle}</span>}
               </span>
               <button className="primary sm" onClick={() => onDecide(u.id, true)}>승인</button>
-              <button className="link" onClick={() => confirm(`${u.name}님의 신청을 거절할까요?`) && onDecide(u.id, false)}>거절</button>
+              <button className="link" onClick={async () => (await askConfirm(`${u.name}님의 신청을 거절할까요?`, { ok: '거절' })) && onDecide(u.id, false)}>거절</button>
             </div>
           ))}
         </section>
