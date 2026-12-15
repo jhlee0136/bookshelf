@@ -2,6 +2,7 @@ import { useBack } from '../back';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Reading } from '../types';
 import { buildStats, yearsWithBooks, type YearStats } from '../stats';
+import { fmtMin, type Session } from '../timer';
 
 export interface SocialStats {
   shared: number; // 공개 범위가 비공개가 아닌 내 책
@@ -11,6 +12,7 @@ export interface SocialStats {
 
 interface Props {
   items: Reading[];
+  sessions: Session[];
   social?: SocialStats | null; // 로그인 모드에서만
 }
 
@@ -57,6 +59,24 @@ function slides(s: YearStats, social: SocialStats | null | undefined, copy: () =
           <p className="s-eyebrow">읽은 분량</p>
           <p className="s-big">{s.pages.toLocaleString()}<small>쪽</small></p>
           <p className="s-sub">하루 평균 {s.perDay.toFixed(1)}쪽씩 읽었어요.</p>
+        </>
+      ),
+    });
+  }
+
+  if (s.time.minutes >= 10) {
+    const t = s.time;
+    out.push({
+      key: 'time', bg: '#e8dbb2', ink: '#26292b',
+      node: (
+        <>
+          <p className="s-eyebrow">타이머로 읽은 시간</p>
+          <p className="s-big sm">{fmtMin(t.minutes)}</p>
+          <p className="s-sub">{t.days}일 동안 앉아서 읽었어요.</p>
+          <div className="s-facts">
+            {t.top && <p><span>시간을 가장 많이 쓴 책</span><b>{t.top.r.title}</b><em>{fmtMin(t.top.min)}</em></p>}
+            {t.topMonth >= 0 && <p><span>가장 많이 읽은 달</span><b>{t.topMonth + 1}월</b></p>}
+          </div>
         </>
       ),
     });
@@ -179,6 +199,7 @@ function slides(s: YearStats, social: SocialStats | null | undefined, copy: () =
         <ul className="s-sum">
           <li><b>{s.count}</b> 권</li>
           {s.pages > 0 && <li><b>{s.pages.toLocaleString()}</b> 쪽</li>}
+          {s.time.minutes >= 10 && <li><b>{fmtMin(s.time.minutes)}</b> 동안 읽음</li>}
           {s.kdc[0] && <li><b>{s.kdc[0].name}</b> 분야</li>}
           {s.quoteCount > 0 && <li><b>{s.quoteCount}</b> 개의 수집한 문장</li>}
         </ul>
@@ -244,10 +265,10 @@ function Story({ stats, social, onClose }: { stats: YearStats; social?: SocialSt
   );
 }
 
-export default function Wrapped({ items, social }: Props) {
+export default function Wrapped({ items, sessions, social }: Props) {
   const years = useMemo(() => yearsWithBooks(items), [items]);
   const [year, setYear] = useState<number | null>(null);
-  const stats = useMemo(() => (year ? buildStats(items, year) : null), [items, year]);
+  const stats = useMemo(() => (year ? buildStats(items, year, sessions) : null), [items, sessions, year]);
 
   if (years.length === 0) {
     return (

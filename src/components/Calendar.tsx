@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { Reading } from '../types';
 import { addDays, diffDays, spineStyle, toStr, todayStr } from '../lib';
+import { fmtMin, fmtShort, type Session } from '../timer';
 
 interface Props {
   items: Reading[];
+  sessions: Session[]; // 타이머로 읽은 시간
   onOpen: (id: string) => void;
   onRegister: (start: string, end?: string) => void;
 }
@@ -19,13 +21,22 @@ interface Bar {
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
-export default function Calendar({ items, onOpen, onRegister }: Props) {
+export default function Calendar({ items, sessions, onOpen, onRegister }: Props) {
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1, 12);
   });
   const [pick, setPick] = useState<{ a?: string; b?: string }>({});
   const today = todayStr();
+
+  // 날짜별 읽은 분
+  const minutes = useMemo(() => {
+    const m = new Map<string, number>();
+    sessions.forEach((s) => m.set(s.date, (m.get(s.date) ?? 0) + s.min));
+    return m;
+  }, [sessions]);
+  const monthKey = toStr(cursor).slice(0, 7);
+  const monthTotal = [...minutes].filter(([d]) => d.startsWith(monthKey)).reduce((a, [, n]) => a + n, 0);
 
   const weeks = useMemo(() => {
     const first = toStr(cursor);
@@ -88,11 +99,12 @@ export default function Calendar({ items, onOpen, onRegister }: Props) {
                 key={d}
                 className={`cell ${d.slice(0, 7) !== toStr(cursor).slice(0, 7) ? 'other' : ''} ${d === today ? 'today' : ''} ${inPick(d) ? 'picked' : ''}`}
                 onClick={() => clickDay(d)}
-                aria-label={`${Number(d.slice(0, 4))}년 ${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`}
+                aria-label={`${Number(d.slice(0, 4))}년 ${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일${minutes.get(d) ? `, 타이머로 ${fmtMin(minutes.get(d)!)} 읽음` : ''}`}
                 aria-current={d === today ? 'date' : undefined}
                 aria-pressed={!!inPick(d)}
               >
                 {Number(d.slice(8))}
+                {minutes.get(d) ? <small className="cellmin">{fmtShort(minutes.get(d)!)}</small> : null}
               </button>
             ))}
           </div>
@@ -130,6 +142,7 @@ export default function Calendar({ items, onOpen, onRegister }: Props) {
         </div>
       ))}
 
+      {monthTotal > 0 && <p className="monthtime">이번 달 타이머로 {fmtMin(monthTotal)} 읽었어요.</p>}
       <div className="pickbar">
         {pick.a ? (
           <>

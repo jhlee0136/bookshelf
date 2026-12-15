@@ -37,7 +37,7 @@ import LibraryFinder from './components/LibraryFinder';
 import Recommend from './components/Recommend';
 import AuthorBooks from './components/AuthorBooks';
 import TimerDialog, { TimerCard, TimerChip } from './components/TimerDialog';
-import { useTimer } from './timer';
+import { minutesFor, useTimer } from './timer';
 import RecommendTab from './components/RecommendTab';
 import Clubs from './components/Clubs';
 import { libraryAvailable, type LibBook } from './library';
@@ -298,9 +298,9 @@ function Main({ me }: { me: Me | null }) {
           </>
         )}
         {tab === 'calendar' && !loading && (
-          <Calendar items={items} onOpen={openMine} onRegister={(start, end) => setAdding({ start, end })} />
+          <Calendar items={items} sessions={timer.log} onOpen={openMine} onRegister={(start, end) => setAdding({ start, end })} />
         )}
-        {tab === 'wrapped' && !loading && <Wrapped items={items} social={socialStats} />}
+        {tab === 'wrapped' && !loading && <Wrapped items={items} sessions={timer.log} social={socialStats} />}
         {tab === 'recommend' && !loading && me && <RecommendTab items={items} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} onLibrary={(isbn, title) => setLibFind({ isbn, title })} />}
         {tab === 'clubs' && me && (
           <Clubs myId={me.id} shelf={{ items, loading, add, update, open: openMine }} invite={invite} onInviteUsed={() => setInvite(null)} />
@@ -370,6 +370,7 @@ function Main({ me }: { me: Me | null }) {
           onAuthor={() => setAuthorOf({ author: opened.author, isbn: opened.isbn })}
           onLibrary={libraryAvailable ? () => setLibFind({ isbn: opened.isbn, title: opened.title }) : undefined}
           onTimer={open.mine ? () => { timer.setBook(opened.id); setTimerOpen(true); } : undefined}
+          minutes={open.mine ? minutesFor(timer.log, opened.id) : undefined}
           readCount={open.mine ? items.filter((x) => x.isbn === opened.isbn && !opened.isbn.startsWith('manual-')).length : undefined}
           onClose={() => setOpen(null)}
           onUpdate={(patch) => open.mine && update(opened.id, patch)}

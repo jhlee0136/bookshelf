@@ -1,5 +1,6 @@
 import type { Reading } from './types';
 import { KDC_CLASSES, diffDays, todayStr } from './lib';
+import type { Session } from './timer';
 
 export interface YearStats {
   year: number;
@@ -16,6 +17,7 @@ export interface YearStats {
   avgRating: number | null;
   topRated: Reading[];
   quoteCount: number;
+  time: { minutes: number; days: number; topMonth: number; top?: { r: Reading; min: number } }; // 타이머로 읽은 시간
   featured?: { text: string; title: string; page?: number };
 }
 
@@ -26,7 +28,7 @@ export function yearsWithBooks(items: Reading[]): number[] {
   return [...new Set(items.filter((r) => r.endDate).map((r) => Number(r.endDate!.slice(0, 4))))].sort((a, b) => b - a);
 }
 
-export function buildStats(items: Reading[], year: number): YearStats {
+export function buildStats(items: Reading[], year: number, sessions: Session[] = []): YearStats {
   const books = items.filter((r) => finishedIn(r, year));
   const pages = books.reduce((s, r) => s + (r.pages ?? 0), 0);
 
@@ -65,8 +67,21 @@ export function buildStats(items: Reading[], year: number): YearStats {
     .filter((x) => x.q.text.length <= 140)
     .sort((a, b) => (b.r.rating ?? 0) - (a.r.rating ?? 0))[0] ?? quotes[0];
 
+  const inYear = sessions.filter((s) => s.date.startsWith(String(year)));
+  const byMonth = Array<number>(12).fill(0);
+  inYear.forEach((s) => (byMonth[Number(s.date.slice(5, 7)) - 1] += s.min));
+  const byBook = new Map<string, number>();
+  inYear.forEach((s) => s.readingId && byBook.set(s.readingId, (byBook.get(s.readingId) ?? 0) + s.min));
+  const topBook = [...byBook].sort((a, z) => z[1] - a[1]).map(([id, min]) => ({ r: items.find((x) => x.id === id), min })).find((x) => x.r);
+  const time = {
+    minutes: inYear.reduce((a, s) => a + s.min, 0),
+    days: new Set(inYear.map((s) => s.date)).size,
+    topMonth: Math.max(...byMonth) > 0 ? byMonth.indexOf(Math.max(...byMonth)) : -1,
+    top: topBook ? { r: topBook.r!, min: topBook.min } : undefined,
+  };
+
   return {
-    year, count: books.length, pages, months, topMonth, kdc,
+    time, year, count: books.length, pages, months, topMonth, kdc,
     thickest, fastest, slowest, avgDays, perDay, avgRating, topRated,
     quoteCount: quotes.length,
     featured: pick ? { text: pick.q.text, title: pick.r.title, page: pick.q.page } : undefined,

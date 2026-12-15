@@ -2,6 +2,7 @@
 // 시계는 '끝나는 시각'으로 계산해서, 화면을 꺼 두거나 창을 닫아 두어도 시간이 어긋나지 않는다.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { addDays, todayStr, uid } from './lib';
+import { supabase } from './supabase';
 
 export type Phase = 'focus' | 'short' | 'long';
 
@@ -56,6 +57,8 @@ function loadState(key: string): TimerState {
   return { ...fresh(s.preset), ...s } as TimerState;
 }
 
+const toRow = (user: string, s: Session) => ({ id: s.id, user_id: user, reading_id: s.readingId ?? null, day: s.date, minutes: Math.min(600, s.min) });
+
 // ---------- 기록과 통계 ----------
 export const minutesOn = (log: Session[], date: string) => log.filter((s) => s.date === date).reduce((a, s) => a + s.min, 0);
 
@@ -80,6 +83,11 @@ export const fmtClock = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
+
+/** 달력 칸처럼 좁은 곳에 쓰는 짧은 표기 */
+export const fmtShort = (m: number) => (m >= 60 ? `${(m / 60).toFixed(1).replace(/\.0$/, '')}h` : `${m}분`);
+
+export const minutesFor = (log: Session[], readingId: string) => log.filter((s) => s.readingId === readingId).reduce((a, s) => a + s.min, 0);
 
 export const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}` : `${m}분`);
 
@@ -132,10 +140,42 @@ export function useTimer(who: string | null) {
   useEffect(() => localStorage.setItem(stateKey(key), JSON.stringify(st)), [key, st]);
   useEffect(() => localStorage.setItem(logKey(key), JSON.stringify(log.slice(-1500))), [key, log]);
 
+  const cloud = !!(supabase && who);
+
   const credit = useCallback((min: number, readingId?: string) => {
     if (min < 1) return;
-    setLog((p) => [...p, { id: uid(), date: todayStr(), min, readingId }]);
-  }, []);
+    const s: Session = { id: uid(), date: todayStr(), min, readingId };
+    setLog((p) => [...p, s]);
+    // 계정에도 저장. 실패해도 이 기기에는 남아 있고, 다음에 열 때 다시 올린다
+    if (supabase && who) void supabase.from('reading_sessions').insert(toRow(who, s)).then(({ error }) => error && console.error(error));
+  }, [who]);
+
+  // 계정에 저장된 기록을 불러오고, 이 기기에만 있는 기록은 올린다
+  useEffect(() => {
+    if (!cloud || !supabase || !who) return;
+    let live = true;
+    (async () => {
+      const { data, error } = await supabase!.from('reading_sessions').select('id, day, minutes, reading_id').eq('user_id', who).order('day').limit(5000);
+      if (error || !live) {
+        if (error) console.error(error);
+        return; // 불러오지 못하면 이 기기의 기록을 그대로 쓴다
+      }
+      const remote = (data ?? []).map((r) => ({ id: r.id as string, date: r.day as string, min: r.minutes as number, readingId: (r.reading_id as string | null) ?? undefined }));
+      const have = new Set(remote.map((s) => s.id));
+      const mine = read<Session[]>(logKey(key), []).filter((s) => !have.has(s.id));
+      if (mine.length) {
+        const up = await supabase!.from('reading_sessions').insert(mine.map((s) => toRow(who, s)));
+        if (up.error) console.error(up.error);
+      }
+      if (live) setLog((cur) => {
+        const ids = new Set(remote.map((s) => s.id));
+        return [...remote, ...cur.filter((s) => !ids.has(s.id))].sort((a, z) => a.date.localeCompare(z.date));
+      });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [cloud, who, key]);
 
   // 한 단계가 끝났을 때: 집중이면 읽은 시간을 기록하고 휴식을 바로 시작, 휴식이면 다음 집중을 기다린다
   const complete = useCallback(() => {
@@ -185,6 +225,7 @@ export function useTimer(who: string | null) {
   return {
     st,
     log,
+    cloud,
     remaining,
     total,
     finished,

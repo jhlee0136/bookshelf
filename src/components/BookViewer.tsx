@@ -10,6 +10,7 @@ import Progress from './Progress';
 import { PUBLIC_NOTICE, THOUGHT_MAX_LEN, publicBlock } from '../quoteRules';
 import CharCount from './CharCount';
 import { askConfirm } from '../confirm';
+import { fmtMin } from '../timer';
 
 interface Props {
   reading: Reading;
@@ -24,6 +25,7 @@ interface Props {
   onAuthor?: () => void; // 이 작가의 다른 책
   onLibrary?: () => void; // 도서관에서 빌릴 수 있는지
   onTimer?: () => void; // 타이머를 켜고 읽기
+  minutes?: number; // 타이머로 이 책을 읽은 시간(분)
   readCount?: number; // 같은 책을 책장에 꽂은 횟수(다시 읽은 책이면 2 이상)
 }
 
@@ -33,7 +35,7 @@ type Stage = 'pull' | 'cover' | 'open';
 const COVER_HOLD = 500; // 표지를 보여 주는 시간(ms)
 const LEAVES = [0, 1, 2, 3, 4]; // 넘어가는 속지 수 (마지막 장 뒷면이 정보 페이지)
 
-export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, readOnly, ownerName, showVisibility, onSameBook, onRecommend, onAuthor, onLibrary, onTimer, readCount }: Props) {
+export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, readOnly, ownerName, showVisibility, onSameBook, onRecommend, onAuthor, onLibrary, onTimer, readCount, minutes }: Props) {
   const [stage, setStage] = useState<Stage>('pull');
   const [quote, setQuote] = useState('');
   const [page, setPage] = useState('');
@@ -146,10 +148,10 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
         <p className="by">{r.author}</p>
         {(onSameBook || onRecommend || onAuthor || onLibrary) && !r.isbn.startsWith('manual-') && (
           <p className="samelinks">
-            {onSameBook && <button type="button" className="link samelink" onClick={onSameBook}>읽은 사람들</button>}
+            {onSameBook && <button type="button" className="link samelink" onClick={onSameBook} aria-label="이 책을 읽은 사람들">읽은 사람</button>}
             {onRecommend && <button type="button" className="link samelink" onClick={onRecommend}>함께 읽힌 책</button>}
-            {onAuthor && r.author && <button type="button" className="link samelink" onClick={onAuthor}>작가의 다른 책</button>}
-            {onLibrary && !done && <button type="button" className="link samelink" onClick={onLibrary}>도서관에서 찾기</button>}
+            {onAuthor && r.author && <button type="button" className="link samelink" onClick={onAuthor} aria-label="작가의 다른 책">작가의 책</button>}
+            {onLibrary && !done && <button type="button" className="link samelink" onClick={onLibrary} aria-label="도서관에서 찾기">도서관 찾기</button>}
           </p>
         )}
       </header>
@@ -179,6 +181,12 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
             }}
           />
         )}
+        {minutes ? (
+          <div>
+            <dt>읽은 시간</dt>
+            <dd>{fmtMin(minutes)}</dd>
+          </div>
+        ) : null}
         {readCount && readCount > 1 ? (
           <div>
             <dt>읽은 횟수</dt>

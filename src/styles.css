@@ -165,7 +165,7 @@ textarea { resize: vertical; }
 .book.open > .cover { transform: rotateY(-180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 2px 5px 5px 2px; overflow: hidden; }
 .face.front { background: var(--k-44505c); box-shadow: 0 30px 50px -20px var(--k-2a241a66), inset 5px 0 6px var(--k-0003); }
-.face.front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.face.front img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; } /* 표지가 잘리지 않게. 휴대폰의 길쭉한 책 상자에서는 위아래가 남는다 */
 .nocover { height: 100%; padding: 30px 26px; display: flex; flex-direction: column; justify-content: space-between; color: var(--color-paper); font-family: var(--serif); background: var(--k-44505c); }
 .nocover strong { font-size: clamp(21px, calc(var(--w) * .07), 30px); font-weight: 400; line-height: 1.4; }
 .nocover span { font-size: 12px; opacity: .7; }
@@ -1580,7 +1580,8 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .readacts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-xs); }
 .readacts .ghost, .readacts .stamp { min-height: var(--tap); align-self: stretch; display: inline-flex; align-items: center; justify-content: center; }
 .samelinks { flex-wrap: wrap; gap: 0 var(--space-md); }
-.samelinks .samelink { min-height: 36px; }
+.samelinks { flex-wrap: nowrap; justify-content: space-between; gap: var(--space-xs); }
+.samelinks .samelink { min-height: 36px; font-size: 12px; padding-right: 0; flex: none; }
 .libfindlink { align-self: flex-start; padding-left: 0; min-height: 32px; font-size: 12.5px; }
 
 /* 같은 책을 또 꽂으려 할 때 */
@@ -1600,4 +1601,18 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
   .ring { width: 200px; }
   .ringtime { font-size: 46px; }
   .timerbox { gap: var(--space-sm); }
+}
+
+/* 달력: 타이머로 읽은 시간 */
+.cells .cell { position: relative; }
+.cellmin { position: absolute; top: var(--space-xs); right: var(--space-2xs); font-size: 10.5px; font-weight: 600; line-height: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.monthtime { margin: var(--space-sm) 0 0; font-size: 13.5px; color: var(--muted); }
+
+/* 휴대폰에서는 타이머가 화면 전체를 쓴다. 뒤로가기나 아래로 끌어서 닫는다 */
+@media (max-width: 700px) {
+  .overlay.timerov { padding: 0; overflow: hidden; place-items: stretch; }
+  .dialog.timerbox { position: relative; width: 100%; height: 100vh; height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; justify-content: center; overflow-y: auto; padding: calc(var(--space-md) + env(safe-area-inset-top)) var(--space-lg) calc(var(--space-md) + env(safe-area-inset-bottom)); }
+  .dialog.timerbox::before { position: absolute; top: calc(var(--space-xs) + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); }
+  .dialog.timerbox .ring { width: 72%; max-width: 280px; }
+  .dialog.timerbox .ringtime { font-size: 58px; }
 }
