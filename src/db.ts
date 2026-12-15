@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { isBlocked } from './blocks';
 import type { Quote, Reading } from './types';
 
 export interface Owner {
@@ -154,7 +155,7 @@ export async function fetchOthers(uid: string): Promise<{ owner: Owner; reading:
     .order('start_date', { ascending: false })
     .limit(500);
   if (error) throw new Error(error.message);
-  return (data ?? []).map((row: Row) => {
+  return (data ?? []).filter((row: Row) => !isBlocked(row.user_id)).map((row: Row) => {
     const p = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     return {
       owner: {
@@ -167,6 +168,27 @@ export async function fetchOthers(uid: string): Promise<{ owner: Owner; reading:
       reading: toReading(row),
     };
   });
+}
+
+/** 같은 책을 읽고 내가 볼 수 있게 공개된 다른 사람의 기록(감상 있는 것 먼저). RLS 가 공개 범위를 걸러 준다 */
+export async function fetchSameBook(isbn: string, uid: string): Promise<{ owner: Owner; reading: Reading }[]> {
+  const { data, error } = await db()
+    .from('readings')
+    .select(OTHERS)
+    .eq('isbn', isbn)
+    .neq('user_id', uid)
+    .neq('visibility', 'private')
+    .order('created_at', { ascending: false })
+    .limit(30);
+  if (error) throw new Error(error.message);
+  const rows = (data ?? []).filter((row: Row) => !isBlocked(row.user_id)).map((row: Row) => {
+    const p = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    return {
+      owner: { id: row.user_id, handle: p?.handle ?? '', name: p?.display_name || '독서가', avatar: p?.avatar_url ?? undefined, bio: p?.bio ?? undefined },
+      reading: asShown(toReading(row)),
+    };
+  });
+  return rows.sort((a, z) => Number(!!z.reading.review) - Number(!!a.reading.review));
 }
 
 // ---------- 팔로우 ----------
@@ -189,8 +211,8 @@ export async function fetchFollowList(uid: string): Promise<{ followers: Owner[]
   ]);
   check(a);
   check(b);
-  const followers: string[] = (a.data ?? []).map((r: Row) => r.follower_id);
-  const following: string[] = (b.data ?? []).map((r: Row) => r.followee_id);
+  const followers: string[] = (a.data ?? []).map((r: Row) => r.follower_id).filter((id: string) => !isBlocked(id));
+  const following: string[] = (b.data ?? []).map((r: Row) => r.followee_id).filter((id: string) => !isBlocked(id));
   const ids = [...new Set([...followers, ...following])];
   if (!ids.length) return { followers: [], following: [] };
   const p = await db().from('profiles').select('id, handle, display_name, avatar_url, bio').in('id', ids);
@@ -276,7 +298,7 @@ export async function searchProfiles(q: string, uid: string): Promise<Owner[]> {
   if (error) throw new Error(error.message);
   // ID 가 정확히 일치 > ID 가 그 글자로 시작 > 나머지
   const rank = (o: Owner) => (o.handle === term ? 0 : o.handle.startsWith(term) ? 1 : 2);
-  return (data ?? []).map(toOwner).sort((a, z) => rank(a) - rank(z));
+  return (data ?? []).map(toOwner).filter((o) => !isBlocked(o.id)).sort((a, z) => rank(a) - rank(z));
 }
 
 /** 팔로워 / 팔로잉 수 (책말 결산용) */
@@ -329,9 +351,10 @@ export async function fetchFeed(uid: string, following: string[]): Promise<FeedI
     .order('created_at', { ascending: false })
     .limit(50);
   if (error) throw new Error(error.message);
-  return (data ?? []).map((row: Row) => {
+  return (data ?? []).filter((row: Row) => !isBlocked(row.user_id)).map((row: Row) => {
     const p = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     const comments: Comment[] = [...(row.comments ?? [])]
+      .filter((c: Row) => !isBlocked(c.user_id))
       .sort((a: Row, z: Row) => String(a.created_at).localeCompare(String(z.created_at)))
       .map((c: Row) => {
         const cp = Array.isArray(c.profiles) ? c.profiles[0] : c.profiles;

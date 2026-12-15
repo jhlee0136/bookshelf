@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { PublicQuote } from '../social';
 import { Avatar, ago } from './people';
 import Comments from './Comments';
+import SafetyButton from './SafetyButton';
 
 interface Props {
   q: PublicQuote;
@@ -57,9 +58,10 @@ export default function QuoteCard({ q, myId, onLike, onComment, onDeleteComment,
           </svg>
           <span>댓글{q.comments.length > 0 ? ` ${q.comments.length}` : ''}</span>
         </button>
+        <SafetyButton who={q.owner} myId={myId} type="quote" target={q.id} className="link safety-link" />
       </div>
 
-      {show && <Comments comments={q.comments} myId={myId} ownerIsMe={mine} onSend={onComment} onDelete={onDeleteComment} />}
+      {show && <Comments comments={q.comments} myId={myId} ownerIsMe={mine} reportType="quote_comment" onSend={onComment} onDelete={onDeleteComment} />}
     </article>
   );
 }

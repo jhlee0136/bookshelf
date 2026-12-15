@@ -3,6 +3,7 @@ import type { FeedItem } from '../db';
 import { isDone, spineStyle } from '../lib';
 import { Avatar, ago } from './people';
 import Comments from './Comments';
+import SafetyButton from './SafetyButton';
 
 interface Props {
   items: FeedItem[];
@@ -81,6 +82,7 @@ function Card({ it, myId, onLike, onComment, onDeleteComment, onOpenBook }: { it
           </svg>
           <span>댓글{it.comments.length > 0 ? ` ${it.comments.length}` : ''}</span>
         </button>
+        <SafetyButton who={it.owner} myId={myId} type="reading" target={r.id} className="link safety-link" />
       </div>
 
       {show && (

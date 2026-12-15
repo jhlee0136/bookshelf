@@ -18,6 +18,7 @@ interface Props {
   readOnly?: boolean; // 다른 사람의 기록을 볼 때
   ownerName?: string;
   showVisibility?: boolean; // 로그인 모드에서만 공개 범위 선택
+  onSameBook?: () => void; // 같은 책을 읽은 다른 사람 보기
 }
 
 // 책장에서 꺼내짐(pull) → 표지가 정면으로(cover) → 표지와 속지가 차례로 넘어가며 펼쳐짐(open)
@@ -26,7 +27,7 @@ type Stage = 'pull' | 'cover' | 'open';
 const COVER_HOLD = 500; // 표지를 보여 주는 시간(ms)
 const LEAVES = [0, 1, 2, 3, 4]; // 넘어가는 속지 수 (마지막 장 뒷면이 정보 페이지)
 
-export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, readOnly, ownerName, showVisibility }: Props) {
+export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, readOnly, ownerName, showVisibility, onSameBook }: Props) {
   const [stage, setStage] = useState<Stage>('pull');
   const [quote, setQuote] = useState('');
   const [page, setPage] = useState('');
@@ -137,6 +138,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
       <header className="cardhead">
         <h3>{r.title}</h3>
         <p className="by">{r.author}</p>
+        {onSameBook && !r.isbn.startsWith('manual-') && <button type="button" className="link samelink" onClick={onSameBook}>이 책을 읽은 다른 사람 보기</button>}
       </header>
 
       <dl className="facts">

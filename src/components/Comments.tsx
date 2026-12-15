@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { Comment } from '../db';
 import { Avatar, ago } from './people';
+import SafetyButton from './SafetyButton';
+import type { ReportType } from '../blocks';
 
 interface Props {
   comments: Comment[];
@@ -9,9 +11,10 @@ interface Props {
   onSend: (body: string) => Promise<void> | void;
   onDelete: (commentId: string) => void;
   canWrite?: boolean; // 모임에 참여하지 않으면 읽기만
+  reportType?: ReportType;
 }
 
-export default function Comments({ comments, myId, ownerIsMe, onSend, onDelete, canWrite = true }: Props) {
+export default function Comments({ comments, myId, ownerIsMe, onSend, onDelete, canWrite = true, reportType = 'comment' }: Props) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -44,6 +47,7 @@ export default function Comments({ comments, myId, ownerIsMe, onSend, onDelete, 
               {(c.author.id === myId || ownerIsMe) && (
                 <button className="link" onClick={() => onDelete(c.id)}>삭제</button>
               )}
+              <SafetyButton who={c.author} myId={myId} type={reportType} target={c.id} />
             </span>
           </div>
         </div>

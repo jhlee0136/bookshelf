@@ -45,7 +45,7 @@ export default function ShelfSearch({ items, onOpen, children }: Props) {
         {children(
           <button type="button" className="ghost searchopen" onClick={() => setOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-            책 찾기
+            책·문장 찾기
           </button>,
         )}
       </>

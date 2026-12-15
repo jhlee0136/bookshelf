@@ -1,6 +1,6 @@
 import { useBack } from '../back';
 import { useEscape } from '../useEscape';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Reading, Visibility } from '../types';
 import { VisibilityPick } from './Toggles';
 import { KDC_CLASSES, lookupIsbn, todayStr, uid, type BookHit } from '../lib';
@@ -39,7 +39,10 @@ export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSa
   // 숫자(와 -)로만 된 10·13자리는 ISBN, 나머지는 검색어로 본다
   const digits = /^[\d\s-]+x?$/i.test(query.trim()) ? query.replace(/[^0-9X]/gi, '') : '';
   const typedIsbn = digits.length === 13 || digits.length === 10 ? digits : '';
-  const isbn = typedIsbn || picked;
+  // 검색되지 않는 책(동인지, 옛 책, 외서)은 제목만 적어도 꽂을 수 있게, 임시 번호를 붙인다
+  const manualId = useRef(`manual-${uid()}`);
+  const isbn = typedIsbn || picked || (title.trim() ? manualId.current : '');
+  const manual = isbn === manualId.current;
 
   const fill = async (code: string, hit?: BookHit) => {
     setStatus('loading');
@@ -225,8 +228,10 @@ export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSa
           const hint = bad
             ? '다 읽은 날이 읽기 시작한 날보다 빨라요. 날짜를 확인해 주세요.'
             : !isbn
-              ? '책장에 꽂으려면 위 검색창에서 책을 찾아 골라 주세요. 제목만 입력하면 꽂을 수 없어요.'
-              : '';
+              ? '위 검색창에서 책을 찾아 고르거나, 아래에 제목을 직접 입력해 주세요.'
+              : manual
+                ? '검색되지 않는 책이라 입력한 정보 그대로 꽂혀요. 표지는 비어 있어요.'
+                : '';
           return <p className="formhint" role="status">{hint}</p>;
         })()}
         <div className="actions">

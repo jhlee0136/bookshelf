@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Owner } from './db';
 import { supabase } from './supabase';
+import { isBlocked } from './blocks';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -53,7 +54,7 @@ export function useNotifications(uid: string | null) {
     } else {
       setError('');
       setItems(
-        ((data ?? []) as unknown as Row[]).map((n) => ({
+        ((data ?? []) as unknown as Row[]).filter((n) => !isBlocked(n.actor_id)).map((n) => ({
           id: n.id,
           type: n.type,
           actor: { id: n.actor_id, handle: n.actor?.handle ?? '', name: n.actor?.display_name || '독서가', avatar: n.actor?.avatar_url ?? undefined },

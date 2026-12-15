@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Reply } from '../clubs';
 import { Avatar, ago } from './people';
+import SafetyButton from './SafetyButton';
 
 interface Props {
   replies: Reply[];
@@ -62,6 +63,7 @@ export default function ClubThread({ replies, myId, isHost, canWrite, onSend, on
               삭제
             </button>
           )}
+          <SafetyButton who={r.author} myId={myId} type="club_reply" target={r.id} className="muted" />
         </span>
         {replyTo === r.id && (
           <Box

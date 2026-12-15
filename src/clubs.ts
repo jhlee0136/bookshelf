@@ -1,6 +1,7 @@
 // 함께 읽기: 모임, 참여, 글, 댓글
 import type { Comment, Owner } from './db';
 import { supabase } from './supabase';
+import { isBlocked } from './blocks';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -189,7 +190,7 @@ export async function fetchPosts(clubId: string): Promise<Post[]> {
     .order('created_at', { ascending: false })
     .limit(200);
   if (error) throw new Error(error.message);
-  return ((data ?? []) as unknown as Row[]).map((p) => ({
+  return ((data ?? []) as unknown as Row[]).filter((p) => !isBlocked(p.user_id)).map((p) => ({
     id: p.id,
     author: toOwner(p.user_id, one(p.profiles)),
     kind: p.kind,
@@ -198,6 +199,7 @@ export async function fetchPosts(clubId: string): Promise<Post[]> {
     page: p.page ?? undefined,
     at: p.created_at,
     replies: [...(p.club_replies ?? [])]
+      .filter((r: Row) => !isBlocked(r.user_id))
       .sort((a: Row, z: Row) => String(a.created_at).localeCompare(String(z.created_at)))
       .map((r: Row) => ({
         id: r.id,

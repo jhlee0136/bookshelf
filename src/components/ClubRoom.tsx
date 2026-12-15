@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { KINDS, addPost, addReply, deletePost, deleteReply, fetchPosts, type Club, type NewClub, type Post, type PostKind } from '../clubs';
 import { copyText, inviteUrl } from '../invite';
 import { Avatar, ago } from './people';
+import SafetyButton from './SafetyButton';
 import ClubThread from './ClubThread';
 import ClubShelf, { saveToShelf, type MyShelf } from './ClubShelf';
 import ClubForm from './ClubForm';
@@ -65,6 +66,7 @@ function PostCard({ p, myId, isHost, isMember, onReply, onDeleteReply, onDelete 
         {(mine || isHost) && (
           <button className="link" onClick={() => confirm('이 글을 삭제할까요? 댓글도 함께 지워져요.') && onDelete()}>삭제</button>
         )}
+        <SafetyButton who={p.author} myId={myId} type="club_post" target={p.id} />
       </div>
 
       {open && (

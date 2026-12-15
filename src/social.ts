@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Me } from './auth';
 import type { Comment, Owner } from './db';
 import { supabase } from './supabase';
+import { isBlocked } from './blocks';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -57,7 +58,7 @@ async function fetchPublicQuotes(uid: string): Promise<PublicQuote[]> {
     .order('created_at', { ascending: false })
     .limit(60);
   if (error) throw new Error(error.message);
-  return ((data ?? []) as unknown as Row[]).map((q) => {
+  return ((data ?? []) as unknown as Row[]).filter((q) => !isBlocked(q.user_id)).map((q) => {
     const reading = one(q.readings) ?? {};
     const book = one(reading.books) ?? {};
     const likes: Row[] = q.quote_likes ?? [];
@@ -76,6 +77,7 @@ async function fetchPublicQuotes(uid: string): Promise<PublicQuote[]> {
       likes: likes.length,
       liked: likes.some((l) => l.user_id === uid),
       comments: [...(q.quote_comments ?? [])]
+        .filter((c: Row) => !isBlocked(c.user_id))
         .sort((a: Row, z: Row) => String(a.created_at).localeCompare(String(z.created_at)))
         .map((c: Row) => ({ id: c.id, body: c.body, createdAt: c.created_at, author: toOwner(c.user_id, one(c.profiles)) })),
     };
@@ -177,7 +179,7 @@ async function fetchLikedQuotes(uid: string): Promise<LikedQuote[]> {
   if (error) throw new Error(error.message);
   return ((data ?? []) as unknown as Row[]).flatMap((row) => {
     const q = one(row.quotes);
-    if (!q || q.user_id === uid) return []; // 내 글귀는 이미 내 기록에 있다
+    if (!q || q.user_id === uid || isBlocked(q.user_id)) return []; // 내 글귀는 이미 내 기록에 있다
     const reading = one(q.readings) ?? {};
     const book = one(reading.books) ?? {};
     const note = one(q.quote_notes);
@@ -260,6 +262,7 @@ async function fetchThreads(uid: string): Promise<Thread[]> {
     const mine = m.sender_id === uid;
     const pid: string = mine ? m.recipient_id : m.sender_id;
     if (Date.parse(m.created_at) <= (cleared.get(pid) ?? -Infinity)) continue;
+    if (isBlocked(pid)) continue;
     const t = map.get(pid) ?? { partner: toOwner(pid, one(mine ? m.recipient : m.sender)), messages: [], unread: 0 };
     t.messages.unshift({ id: m.id, mine, body: m.body, at: m.created_at, read: !!m.read_at });
     if (!mine && !m.read_at) t.unread += 1;

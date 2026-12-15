@@ -4,6 +4,9 @@ import { useSwipeDown } from '../swipe';
 import InstallHint from './InstallHint';
 import Privacy from './Privacy';
 import PushSetting from './PushSetting';
+import AccountSettings from './AccountSettings';
+import type { Reading } from '../types';
+import { supabase } from '../supabase';
 import { useEffect, useState } from 'react';
 import type { Profile, ProfileInput } from '../db';
 import { squarePhoto } from '../photo';
@@ -19,11 +22,12 @@ interface Props {
   onClose: () => void;
   onSignOut: () => void;
   onFollowList: (kind: FollowKind) => void;
+  readings: Reading[];
 }
 
 type Check = 'idle' | 'checking' | 'ok' | 'taken' | 'error';
 
-export default function ProfileDialog({ profile, first, onSave, onClose, onSignOut, onFollowList }: Props) {
+export default function ProfileDialog({ profile, first, onSave, onClose, onSignOut, onFollowList, readings }: Props) {
   useBack(!first, onClose); // 처음 ID 를 정할 때는 닫히지 않는다
   useEscape(first ? undefined : onClose);
   const sheet = useSwipeDown(onClose, !first);
@@ -159,6 +163,7 @@ export default function ProfileDialog({ profile, first, onSave, onClose, onSignO
         {err && <p className="warn">{err}</p>}
         {!first && <PushSetting />}
         {!first && <InstallHint always />}
+        {!first && supabase && <AccountSettings uid={profile.id} readings={readings} />}
 
         <div className="actions">
           {!first && <button type="button" className="link signout" onClick={onSignOut}>로그아웃</button>}

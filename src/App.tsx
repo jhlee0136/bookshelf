@@ -8,6 +8,7 @@ import { useLikedQuotes, useMessages, usePublicQuotes } from './social';
 import { useProfile } from './profile';
 import { fetchFollowCounts, type Owner } from './db';
 import { signOut, useAuth, type Me } from './auth';
+import { loadBlocks, useBlockVersion } from './blocks';
 import { pendingInvite } from './invite';
 import Landing from './components/Landing';
 import TabIcon from './components/TabIcon';
@@ -31,16 +32,28 @@ import ProfileDialog from './components/ProfileDialog';
 import FollowList, { type FollowKind } from './components/FollowList';
 import Wrapped, { type SocialStats } from './components/Wrapped';
 import BookViewer from './components/BookViewer';
+import SameBook from './components/SameBook';
 import AddBookDialog from './components/AddBookDialog';
 
 type Tab = 'noti' | 'dm' | 'today' | 'shelf' | 'calendar' | 'feed' | 'explore' | 'wrapped';
 
 export default function App() {
   const { me, ready, enabled } = useAuth();
-  if (!ready) return <div className="boot" aria-busy="true" />;
+  const blockVer = useBlockVersion();
+  // 차단 목록을 먼저 읽어 둬야 각 목록이 처음부터 걸러져서 나온다
+  const [blocksFor, setBlocksFor] = useState<string | null>(null);
+  const uidNow = me?.id ?? null;
+  useEffect(() => {
+    let live = true;
+    loadBlocks(uidNow).finally(() => live && setBlocksFor(uidNow ?? 'local'));
+    return () => {
+      live = false;
+    };
+  }, [uidNow]);
+  if (!ready || blocksFor !== (uidNow ?? 'local')) return <div className="boot" aria-busy="true" />;
   if (enabled && !me) return <Landing />;
-  // key: 계정이 바뀌면 화면 상태를 새로 시작
-  return <Main key={me?.id ?? 'local'} me={me} />;
+  // key: 계정이 바뀌거나 차단을 바꾸면 화면 상태를 새로 시작
+  return <Main key={`${me?.id ?? 'local'}:${blockVer}`} me={me} />;
 }
 
 function Main({ me }: { me: Me | null }) {
@@ -51,6 +64,7 @@ function Main({ me }: { me: Me | null }) {
   const explore = useExplore(me, tab === 'explore');
   const [open, setOpen] = useState<{ id: string; mine: boolean } | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [same, setSame] = useState<{ isbn: string; title: string } | null>(null);
   const [viewingPerson, setViewingPerson] = useState<Owner | null>(null);
   const [adding, setAdding] = useState<{ start?: string; end?: string; wish?: boolean } | null>(null);
   const wishes = useWishes(me?.id ?? null);
@@ -293,6 +307,7 @@ function Main({ me }: { me: Me | null }) {
         )}
         {tab === 'dm' && me && (
           <Messages
+            myId={me?.id ?? ''}
             dm={dm}
             partner={chatWith}
             onOpen={setChatWith}
@@ -313,6 +328,7 @@ function Main({ me }: { me: Me | null }) {
           readOnly={!open.mine}
           ownerName={owner?.name ?? feedHit?.owner.name}
           showVisibility={social}
+          onSameBook={social ? () => setSame({ isbn: opened.isbn, title: opened.title }) : undefined}
           onClose={() => setOpen(null)}
           onUpdate={(patch) => open.mine && update(opened.id, patch)}
           onDelete={() => {
@@ -323,9 +339,26 @@ function Main({ me }: { me: Me | null }) {
         />
       )}
 
+      {same && me && (
+        <SameBook
+          isbn={same.isbn}
+          title={same.title}
+          myId={me.id}
+          onClose={() => setSame(null)}
+          onPerson={(o) => {
+            setSame(null);
+            setOpen(null);
+            go('explore');
+            setViewing(o.id);
+            setViewingPerson(o);
+          }}
+        />
+      )}
+
       {profile && (needId || editing) && (
         <ProfileDialog
           profile={profile}
+          readings={items}
           first={needId}
           onSave={save}
           onSignOut={signOut}

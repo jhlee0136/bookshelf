@@ -4,6 +4,7 @@ import type { Owner } from '../db';
 import type { useMessages } from '../social';
 import { Avatar, ago } from './people';
 import SwipeRow from './SwipeRow';
+import SafetyButton from './SafetyButton';
 
 interface Props {
   dm: ReturnType<typeof useMessages>;
@@ -11,12 +12,13 @@ interface Props {
   onOpen: (o: Owner | null) => void;
   onPerson: (o: Owner) => void;
   onExplore: () => void;
+  myId: string;
 }
 
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 const day = (iso: string) => new Date(iso).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
 
-export default function Messages({ dm, partner, onOpen, onPerson, onExplore }: Props) {
+export default function Messages({ dm, partner, onOpen, onPerson, onExplore, myId }: Props) {
   useBack(!!partner, () => onOpen(null));
   const [swiped, setSwiped] = useState(''); // 삭제 버튼이 나와 있는 줄
   const [failed, setFailed] = useState(false);
@@ -31,7 +33,7 @@ export default function Messages({ dm, partner, onOpen, onPerson, onExplore }: P
     }
     setSwiped('');
   };
-  if (partner) return <Chat key={partner.id} dm={dm} partner={partner} onBack={() => onOpen(null)} onPerson={onPerson} />;
+  if (partner) return <Chat key={partner.id} dm={dm} partner={partner} myId={myId} onBack={() => onOpen(null)} onPerson={onPerson} />;
 
   return (
     <div className="dmlist">
@@ -76,7 +78,7 @@ export default function Messages({ dm, partner, onOpen, onPerson, onExplore }: P
   );
 }
 
-function Chat({ dm, partner, onBack, onPerson }: { dm: Props['dm']; partner: Owner; onBack: () => void; onPerson: (o: Owner) => void }) {
+function Chat({ dm, partner, myId, onBack, onPerson }: { dm: Props['dm']; partner: Owner; myId: string; onBack: () => void; onPerson: (o: Owner) => void }) {
   const thread = dm.threads.find((t) => t.partner.id === partner.id);
   const messages = thread?.messages ?? [];
   const unread = thread?.unread ?? 0;
@@ -123,6 +125,7 @@ function Chat({ dm, partner, onBack, onPerson }: { dm: Props['dm']; partner: Own
             <span className="muted small">@{partner.handle}</span>
           </span>
         </button>
+        <SafetyButton who={partner} myId={myId} type="user" />
       </header>
 
       <div className="chatbody">

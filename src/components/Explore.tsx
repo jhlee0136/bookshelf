@@ -8,6 +8,7 @@ import QuoteCard from './QuoteCard';
 import Clubs from './Clubs';
 import type { MyShelf } from './ClubShelf';
 import { Avatar } from './people';
+import SafetyButton from './SafetyButton';
 import type { usePublicQuotes } from '../social';
 import type { FollowKind } from './FollowList';
 
@@ -223,6 +224,7 @@ export default function Explore({ readers, following, loading, error, onToggleFo
               </button>
               <div className="rfoot">
                 <span>공개 {r.items.length}권, 올해 <b>{year}권</b></span>
+                <SafetyButton who={r} myId={myId} type="user" />
                 <button className="link" onClick={() => onView(r.id)}>책장 보기 →</button>
               </div>
             </article>

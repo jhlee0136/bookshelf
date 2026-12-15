@@ -1376,3 +1376,36 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 /* 저장 버튼이 눌리지 않는 이유를 버튼 바로 위에 알려 준다 */
 .formhint { margin: 0 0 var(--space-xs); font-size: 13px; color: var(--muted); }
 .formhint:empty { display: none; }
+
+/* ---------- 신고·차단, 계정 관리 ---------- */
+.safety { gap: var(--space-sm); }
+.safety h2 { margin: 0; }
+.safety p { margin: 0; line-height: 1.6; }
+.reasons { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2xs); }
+.reason { display: flex; align-items: center; gap: var(--space-xs); min-height: var(--tap); }
+.reason input { width: auto; flex: none; }
+.qacts .safety-link { margin-left: auto; font-size: 13px; color: var(--muted); }
+.fcbody .link, .tacts .muted, .pacts .link { font-size: 13px; }
+.rfoot .link { min-height: var(--tap); }
+
+.account { border-top: 1px solid var(--line); padding-top: var(--space-sm); }
+.account > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-weight: 600; }
+.account section { display: grid; gap: var(--space-xs); padding: var(--space-sm) 0; border-top: 1px solid var(--line); }
+.account section:first-of-type { margin-top: var(--space-xs); }
+.account h3 { margin: 0; font-size: 15px; }
+.account p { margin: 0; line-height: 1.6; }
+.exportrow { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.blocklist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+.blocklist li { display: flex; align-items: center; gap: var(--space-sm); }
+.blocklist .rname { flex: 1; min-width: 0; }
+.delbox { display: grid; gap: var(--space-xs); }
+.primary.danger { background: var(--color-danger); border-color: var(--color-danger); }
+
+/* 같은 책을 읽은 사람들 */
+.samelink { align-self: flex-start; padding-left: 0; min-height: var(--tap); font-size: 13px; }
+.samebook { gap: var(--space-sm); max-height: 85dvh; overflow-y: auto; }
+.samebook h2, .samebook p { margin: 0; }
+.sbl { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-md); }
+.sbl li { display: grid; gap: var(--space-xs); padding-bottom: var(--space-md); border-bottom: 1px solid var(--line); }
+.sbstars { color: var(--star, currentColor); letter-spacing: .1em; }
+.sbreview { line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
