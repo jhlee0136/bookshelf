@@ -8,7 +8,7 @@ declare const Deno: any;
 // 공개 키는 비밀이 아니다. src/push.ts 와 같아야 한다
 const PUBLIC_KEY = 'BKyE6S2IiMPKPM8nu5Rx2Bi4YjGTtv6m0W-M_SDv85ED4FEfdG771uas2djau-2U9TA3h6ZM7GBkdEFDu9s_rVk';
 // 푸시 서비스에 알리는 보낸 곳 주소
-const SITE = 'https://jhlee0136.github.io/readshelf';
+const SITE = 'https://jhlee0136.github.io/bookshelf';
 
 // 길이가 달라도 비교 시간이 같게
 function same(a: string, b: string) {

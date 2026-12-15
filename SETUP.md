@@ -18,8 +18,8 @@
 ## 3. Supabase에서 Google 켜기
 - Authentication → Providers → **Google** 켜고 위 클라이언트 ID / 보안 비밀 입력.
 - Authentication → URL Configuration
-  - **Site URL**: 배포 주소 (`https://jhlee0136.github.io/readshelf/`)
-  - **Redirect URLs**: `http://localhost:5173/**`, `https://jhlee0136.github.io/readshelf/**`
+  - **Site URL**: 배포 주소 (`https://jhlee0136.github.io/bookshelf/`)
+  - **Redirect URLs**: `http://localhost:5173/**`, `https://jhlee0136.github.io/bookshelf/**`
 
 ## 4. 사이트 올리기 (GitHub Pages)
 - 저장소 Settings → Pages → Source 를 **GitHub Actions** 로 둡니다.
