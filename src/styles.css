@@ -1210,7 +1210,7 @@ li.bookrow .nthumb { background: var(--k-8883); }
 
 /* 책 등록의 아래 버튼 */
 .addbook .actions .link { margin-right: auto; }
-.addbook .actions .wishadd { padding: 0 var(--space-sm); font-size: 14px; }
+.addbook .actions .wishadd { font-size: 14px; }
 
 /* 오늘 화면의 버튼 세 개 */
 .tactions > button { white-space: nowrap; }
@@ -1431,3 +1431,61 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .hotbooks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
 .hotbooks li { display: flex; align-items: center; gap: var(--space-sm); }
 .hotbooks .ninfo { flex: 1; min-width: 0; }
+
+/* ============================================================
+   버튼 통일 규칙 (이 블록이 앞의 규칙을 덮어쓴다)
+   1) 고르는 버튼 묶음(분할 버튼): 칸 너비는 모두 같다. .seg .vispick .sides .sections
+   2) 대화상자 아래 버튼 줄(.actions): 글자 버튼은 왼쪽, 주 버튼들은 남은 폭을 똑같이 나눠 쓴다
+   3) 목록 한 줄의 버튼(.wishbtns 등): 왼쪽에서부터 같은 높이로, 지우기 같은 글자 버튼은 맨 오른쪽
+   4) 켜고 끄는 스위치(.tgl): 계정 관리에서는 한 줄에 하나씩, 스위치는 오른쪽
+   ============================================================ */
+
+/* 1) 분할 버튼 */
+.seg, .vispick { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-3xs); }
+.seg button, .vispick button { justify-content: center; text-align: center; min-width: 0; white-space: nowrap; }
+.vispick { padding: 3px; border-radius: 10px; background: var(--k-efede7); }
+.vispick button { min-height: 38px; padding: 0 var(--space-sm); border-radius: 8px; font-size: 14px; }
+.seg button { padding: 0 var(--space-sm); }
+.dialog .vispick, .dialog .seg { display: grid; width: 100%; }
+.visfield .vispick, .facts .vispick { display: inline-grid; width: auto; min-width: 200px; }
+.exbar .seg { display: grid; width: 100%; flex: 1 1 100%; }
+@media (max-width: 720px) {
+  .seg { display: grid; width: 100%; }
+  .facts .vispick, .visfield .vispick { min-width: 0; width: 100%; }
+  .sides { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 90%; max-width: 320px; }
+  .sides button { padding: 0; justify-content: center; text-align: center; white-space: nowrap; }
+}
+.sections:not(.shelfseg):not(.roomtabs) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; }
+.sections:not(.shelfseg):not(.roomtabs) button { min-width: 0; text-align: center; white-space: nowrap; padding: 0 var(--space-2xs); }
+.sections.shelfseg button { min-width: 0; }
+
+/* 2) 대화상자 아래 버튼 줄 */
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); }
+.actions > .primary, .actions > .ghost { flex: 1 1 0; min-width: 0; }
+.actions > .link { flex: none; }
+.dialog.sharecard .actions > .primary { flex: 1 1 0; }
+.safety > .ghost { width: 100%; }
+
+/* 3) 목록 한 줄의 버튼 */
+.bookrow .wishbtns { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--space-xs); margin-top: var(--space-xs); }
+.wishbtns .primary, .wishbtns .ghost { margin-left: 0; min-height: 36px; padding: 0 var(--space-md); font-size: 13.5px; }
+.wishbtns .link { margin-left: auto; }
+.exportrow .sm, .reasons + label .sm { margin-left: 0; }
+.exportrow .ghost { flex: 1 1 0; }
+
+/* 4) 스위치 */
+.account .toggles { display: grid; gap: 0; }
+.account .toggles .tgl { width: 100%; min-height: var(--tap); flex-direction: row-reverse; justify-content: space-between; font-size: 14px; border-bottom: 1px solid var(--line); }
+
+/* 책장 정리 방식: 두 탭은 같은 폭, 연도 선택은 오른쪽 */
+.sections.shelfseg { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--space-sm); align-items: center; }
+.sections.shelfseg button { text-align: center; white-space: nowrap; }
+.sections.shelfseg .yearsel { justify-self: end; }
+
+/* 아래 버튼 줄: 안쪽 여백까지 같게 해서 칸 폭이 정확히 같아지도록 */
+.actions > .primary, .actions > .ghost { padding-left: var(--space-xs); padding-right: var(--space-xs); box-sizing: border-box; }
+.actions > .primary { border: 1px solid transparent; }
+
+/* 높이 규칙: 대화상자·폼의 큰 버튼은 44px, 목록 한 줄 안의 작은 버튼은 36px */
+.followrow .ghost, .exportrow .ghost, .account .ghost, .safety .ghost, .placepick .primary { min-height: var(--tap); }
+.wishbtns .link { min-height: 36px; }
