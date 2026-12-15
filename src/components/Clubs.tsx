@@ -4,6 +4,7 @@ import { clearInvite } from '../invite';
 import ClubForm from './ClubForm';
 import ClubRoom, { periodOf } from './ClubRoom';
 import type { MyShelf } from './ClubShelf';
+import Skeleton from './Skeleton';
 
 /** 함께 읽기: 모임 목록 ↔ 모임 방 */
 interface Props {
@@ -116,7 +117,7 @@ export default function Clubs({ myId, shelf, invite, onInviteUsed }: Props) {
       <button className="primary newclub" onClick={() => setCreating(true)}>+ 모임 만들기</button>
       {error && <p className="warn" role="alert">{error}</p>}
       {openId && clubs !== null && !error && <p className="warn" role="alert">찾는 모임이 없어요. 삭제되었을 수 있어요.</p>}
-      {clubs === null && <p className="muted">불러오는 중…</p>}
+      {clubs === null && <Skeleton rows={3} thumb />}
       {clubs?.length === 0 && !error && (
         <div className="empty slim">
           <p>아직 열린 모임이 없어요.</p>

@@ -73,6 +73,13 @@ export default function Today({ items, liked, likedReady, onOpen, onAdd, onShelf
         <button className="primary" onClick={noBooks ? onAdd : onShelf}>
           {noBooks ? '첫 책 등록하기' : '책장으로 가기'}
         </button>
+        {noBooks && (
+          <ol className="firststeps" aria-label="시작하는 순서">
+            <li><b>책 등록</b>제목이나 바코드로 찾아 책장에 꽂아요.</li>
+            <li><b>문장 수집</b>마음에 든 문장을 적거나 사진으로 가져와요.</li>
+            <li><b>함께 보기</b>처음에는 나만 볼 수 있어요. 공개로 바꾸면 둘러보기에서 나눠요.</li>
+          </ol>
+        )}
       </div>
     );
   }

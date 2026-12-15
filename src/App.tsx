@@ -40,6 +40,7 @@ import Clubs from './components/Clubs';
 import type { LibBook } from './library';
 import AddBookDialog from './components/AddBookDialog';
 import { ConfirmHost } from './confirm';
+import Skeleton from './components/Skeleton';
 
 type Tab = 'noti' | 'dm' | 'today' | 'shelf' | 'calendar' | 'explore' | 'wrapped' | 'recommend' | 'clubs';
 
@@ -250,7 +251,8 @@ function Main({ me }: { me: Me | null }) {
             {subButton('함께 읽기', tab === 'clubs', () => go('clubs'))}
           </nav>
         )}
-        {tab !== 'explore' && tab !== 'clubs' && tab !== 'recommend' && loading && <p className="muted center">책장을 불러오는 중…</p>}
+        {inNext && <p className="tabnote">{tab === 'clubs' ? '같은 책을 함께 읽는 모임을 만들거나 참여해요.' : '도서관 대출 기록으로 다음에 읽을 책을 찾아요.'}</p>}
+        {tab !== 'explore' && tab !== 'clubs' && tab !== 'recommend' && loading && <Skeleton rows={4} thumb label="책장을 불러오는 중" />}
         {tab === 'today' && !loading && me && <NextMeetingCard onOpen={openClub} />}
         {tab === 'noti' && me && <Notifications noti={noti} onOpen={openNoti} />}
         {tab === 'today' && !loading && (

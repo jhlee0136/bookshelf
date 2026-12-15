@@ -1519,3 +1519,28 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 
 /* 추천 탭 제목도 다른 화면처럼 명조체로 */
 .recotab h2 { font-family: var(--serif); font-weight: 400; font-size: 22px; }
+
+/* 처음 시작하는 순서 */
+.firststeps { list-style: none; counter-reset: step; margin: var(--space-lg) auto 0; padding: 0; display: grid; gap: var(--space-sm); max-width: 420px; text-align: left; }
+.firststeps li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; column-gap: var(--space-sm); align-items: baseline; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.firststeps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 13px; align-self: start; }
+.firststeps b { color: var(--ink); font-weight: 600; font-size: 14.5px; }
+
+/* 탭 맨 위 한 줄 설명 */
+.tabnote { max-width: 600px; margin: calc(-1 * var(--space-xs)) auto var(--space-md); text-align: center; font-size: 13.5px; color: var(--muted); word-break: keep-all; }
+
+/* 불러오는 동안의 자리 표시 */
+.skel { display: grid; gap: var(--space-sm); max-width: 600px; margin: 0 auto; }
+.skelrow { display: flex; gap: var(--space-sm); align-items: center; padding: var(--space-sm); border: 1px solid var(--line); border-radius: var(--ctl); }
+.skelthumb { flex: none; width: 44px; height: 62px; border-radius: 2px; background: var(--line); }
+.skellines { flex: 1; display: grid; gap: var(--space-xs); }
+.skelline { height: 12px; border-radius: 6px; background: var(--line); }
+.skelline.short { width: 55%; }
+@media (prefers-reduced-motion: no-preference) {
+  .skelthumb, .skelline { animation: skelpulse 1.4s ease-in-out infinite; }
+}
+@keyframes skelpulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* 다시 시도 */
+.retry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.retry p { margin: 0; }

@@ -4,6 +4,7 @@ import { isDone, spineStyle } from '../lib';
 import { Avatar, ago } from './people';
 import Comments from './Comments';
 import SafetyButton from './SafetyButton';
+import Skeleton from './Skeleton';
 
 interface Props {
   items: FeedItem[];
@@ -105,7 +106,7 @@ export default function Feed({ items, followingCount, loading, error, myId, onLi
     <div className="feed">
       <h2 className="exh">팔로우한 사람들의 최근 독서</h2>
       {error && <p className="warn">{error}</p>}
-      {loading && items.length === 0 && <p className="muted">불러오는 중…</p>}
+      {loading && items.length === 0 && <Skeleton rows={3} thumb />}
       {!loading && items.length === 0 && !error && (
         <div className="empty slim">
           <p>{followingCount === 0 ? '아직 팔로우한 사람이 없어요.' : '아직 올라온 소식이 없어요.'}</p>

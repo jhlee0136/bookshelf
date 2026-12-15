@@ -10,6 +10,7 @@ import { Avatar } from './people';
 import SafetyButton from './SafetyButton';
 import type { usePublicQuotes } from '../social';
 import type { FollowKind } from './FollowList';
+import Skeleton from './Skeleton';
 
 interface Props {
   renderFeed: (goQuotes: () => void) => ReactNode; // 팔로우한 사람들의 최근 독서
@@ -114,10 +115,15 @@ export default function Explore({ readers, following, loading, error, onToggleFo
   };
 
   const sections = (
-    <div className="sections" role="group" aria-label="둘러보기 종류">
-      <button aria-pressed={section === 'quotes'} onClick={() => setSection('quotes')}>문장 수집</button>
-      <button aria-pressed={section === 'feed'} onClick={() => setSection('feed')}>피드</button>
-    </div>
+    <>
+      <div className="sections" role="group" aria-label="둘러보기 종류">
+        <button aria-pressed={section === 'quotes'} onClick={() => setSection('quotes')}>문장 수집</button>
+        <button aria-pressed={section === 'feed'} onClick={() => setSection('feed')}>피드</button>
+      </div>
+      <p className="tabnote">
+        {section === 'feed' ? '팔로우한 사람들이 최근에 읽은 책을 모아 봐요.' : '다른 사람들이 공개한 문장을 읽고, 마음에 드는 사람을 팔로우해 보세요.'}
+      </p>
+    </>
   );
 
   if (section === 'feed') {
@@ -165,7 +171,7 @@ export default function Explore({ readers, following, loading, error, onToggleFo
       {!searchMode && (
         <div className="qfeed">
           {quotes.error && <p className="warn" role="alert">{quotes.error}</p>}
-          {quotes.loading && quotes.items.length === 0 && <p className="muted">불러오는 중…</p>}
+          {quotes.loading && quotes.items.length === 0 && <Skeleton rows={3} />}
           {!quotes.loading && !quotes.error && feed.length === 0 && (
             <div className="empty slim">
               <p>{only ? '팔로우한 사람이 공개한 문장이 아직 없어요.' : '아직 공개된 문장이 없어요.'}</p>

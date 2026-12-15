@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useBack } from '../back';
 import { useEscape } from '../useEscape';
 import { recommend, type LibBook } from '../library';
+import Skeleton from './Skeleton';
 
 interface Props {
   isbn: string;
@@ -23,6 +24,7 @@ export default function Recommend({ isbn, title, wished, onWish, onClose }: Prop
   const [type, setType] = useState<'mania' | 'reader'>('mania');
   const [items, setItems] = useState<LibBook[] | null>(null);
   const [err, setErr] = useState('');
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -34,7 +36,7 @@ export default function Recommend({ isbn, title, wished, onWish, onClose }: Prop
     return () => {
       live = false;
     };
-  }, [isbn, type]);
+  }, [isbn, type, tries]);
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -47,8 +49,13 @@ export default function Recommend({ isbn, title, wished, onWish, onClose }: Prop
           ))}
         </div>
 
-        {err && <p className="warn" role="alert">{err}</p>}
-        {!err && !items && <p className="muted small" aria-busy="true">불러오는 중…</p>}
+        {err && (
+          <div className="retry">
+            <p className="warn" role="alert">{err}</p>
+            <button type="button" className="ghost sm" onClick={() => setTries((n) => n + 1)}>다시 시도</button>
+          </div>
+        )}
+        {!err && !items && <Skeleton rows={3} thumb />}
         {items && items.length === 0 && <p className="muted">아직 이 책과 함께 읽힌 기록이 없어요.</p>}
         <ul className="booklist">
           {items?.map((b) => {

@@ -3,6 +3,7 @@ import type { Reading } from '../types';
 import { hotBooks, libraryAvailable, popularBooks, recommend, usePlace, type LibBook } from '../library';
 import { REGIONS } from '../regions';
 import { isDone } from '../lib';
+import Skeleton from './Skeleton';
 
 interface Props {
   items: Reading[]; // 내 책장
@@ -12,8 +13,9 @@ interface Props {
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ok'; data: T };
 
-function useLoad<T>(run: (() => Promise<T>) | null, deps: unknown[]): Load<T> {
+function useLoad<T>(run: (() => Promise<T>) | null, deps: unknown[]): [Load<T>, () => void] {
   const [state, setState] = useState<Load<T>>({ status: 'loading' });
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     if (!run) return;
     let live = true;
@@ -25,8 +27,8 @@ function useLoad<T>(run: (() => Promise<T>) | null, deps: unknown[]): Load<T> {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-  return state;
+  }, [...deps, tries]);
+  return [state, () => setTries((n) => n + 1)];
 }
 
 function BookLine({ b, has, onWish, note }: { b: LibBook; has: boolean; onWish: (b: LibBook) => void; note?: string }) {
@@ -44,9 +46,18 @@ function BookLine({ b, has, onWish, note }: { b: LibBook; has: boolean; onWish: 
   );
 }
 
-function Status({ s, empty }: { s: Load<unknown[]>; empty: string }) {
-  if (s.status === 'loading') return <p className="muted small" aria-busy="true">불러오는 중…</p>;
-  if (s.status === 'error') return <p className="muted small">지금은 불러오지 못했어요. 잠시 후 다시 열어 보세요.</p>;
+function Retry({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="retry">
+      <p className="muted small">지금은 불러오지 못했어요.</p>
+      <button type="button" className="ghost sm" onClick={onRetry}>다시 시도</button>
+    </div>
+  );
+}
+
+function Status({ s, empty, onRetry }: { s: Load<unknown[]>; empty: string; onRetry: () => void }) {
+  if (s.status === 'loading') return <Skeleton rows={2} thumb />;
+  if (s.status === 'error') return <Retry onRetry={onRetry} />;
   if (s.data.length === 0) return <p className="muted small">{empty}</p>;
   return null;
 }
@@ -67,13 +78,13 @@ export default function RecommendTab({ items, wished, onWish }: Props) {
   }, [items]);
   const seedKey = seeds.map((s) => s.isbn).join(',');
 
-  const rec = useLoad(
+  const [rec, retryRec] = useLoad(
     libraryAvailable && seeds.length ? () => Promise.all(seeds.map((s) => recommend(s.isbn, type).then((r) => ({ seed: s, items: r.items })))) : null,
     [seedKey, type],
   );
-  const hot = useLoad(libraryAvailable ? () => hotBooks().then((r) => r.items.slice(0, 6)) : null, []);
+  const [hot, retryHot] = useLoad(libraryAvailable ? () => hotBooks().then((r) => r.items.slice(0, 6)) : null, []);
   const region = scope === 'mine' ? place.region : '';
-  const pop = useLoad(libraryAvailable ? () => popularBooks(region).then((r) => r.items.slice(0, 8)) : null, [region]);
+  const [pop, retryPop] = useLoad(libraryAvailable ? () => popularBooks(region).then((r) => r.items.slice(0, 8)) : null, [region]);
 
   const skip = new Set(mine);
   const placeName = REGIONS.find((r) => r.code === place.region)?.name;
@@ -90,8 +101,8 @@ export default function RecommendTab({ items, wished, onWish }: Props) {
           <button type="button" aria-pressed={type === 'reader'} onClick={() => setType('reader')}>두루 읽힌 책</button>
         </div>
         {seeds.length === 0 && <p className="muted small">책을 읽기 시작하거나 다 읽으면, 그 책과 함께 읽힌 책을 여기서 추천해 드려요.</p>}
-        {seeds.length > 0 && rec.status === 'loading' && <p className="muted small" aria-busy="true">불러오는 중…</p>}
-        {seeds.length > 0 && rec.status === 'error' && <p className="muted small">지금은 불러오지 못했어요. 잠시 후 다시 열어 보세요.</p>}
+        {seeds.length > 0 && rec.status === 'loading' && <Skeleton rows={2} thumb />}
+        {seeds.length > 0 && rec.status === 'error' && <Retry onRetry={retryRec} />}
         {rec.status === 'ok' &&
           rec.data.map(({ seed, items: list }) => {
             const shown = list.filter((b) => !skip.has(b.isbn)).slice(0, 4);
@@ -111,7 +122,7 @@ export default function RecommendTab({ items, wished, onWish }: Props) {
       <section aria-labelledby="hot-h">
         <h2 id="hot-h">요즘 뜨는 책</h2>
         <p className="muted small">최근 대출이 빠르게 늘어난 책이에요.</p>
-        <Status s={hot as Load<unknown[]>} empty="아직 보여 드릴 책이 없어요." />
+        <Status s={hot as Load<unknown[]>} empty="아직 보여 드릴 책이 없어요." onRetry={retryHot} />
         {hot.status === 'ok' && <ul>{hot.data.filter((b) => !mine.includes(b.isbn)).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} />)}</ul>}
       </section>
 
@@ -123,7 +134,7 @@ export default function RecommendTab({ items, wished, onWish }: Props) {
           <button type="button" aria-pressed={scope === 'mine'} disabled={!place.region} onClick={() => setScope('mine')}>{placeName ? `${placeName} 지역` : '내 지역'}</button>
         </div>
         {!place.region && <p className="muted small">읽고 싶은 책의 ‘도서관에서 찾기’에서 지역을 고르면, 내 지역의 인기 책도 볼 수 있어요.</p>}
-        <Status s={pop as Load<unknown[]>} empty="아직 보여 드릴 책이 없어요." />
+        <Status s={pop as Load<unknown[]>} empty="아직 보여 드릴 책이 없어요." onRetry={retryPop} />
         {pop.status === 'ok' && <ul>{pop.data.filter((b) => !mine.includes(b.isbn)).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} note={b.loans ? `${b.loans.toLocaleString()}회 대출` : undefined} />)}</ul>}
       </section>
 

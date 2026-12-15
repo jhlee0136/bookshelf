@@ -12,6 +12,7 @@ import ClubMeetings from './ClubMeetings';
 import { nextMeeting, useMeetings, when } from '../meetings';
 import { Toggle } from './Toggles';
 import { askConfirm } from '../confirm';
+import Skeleton from './Skeleton';
 
 interface Props {
   club: Club;
@@ -327,7 +328,7 @@ export default function ClubRoom({ club, myId, shelf, onBack, onMember, onJoinPr
         !locked && <p className="muted small">모임에 참여하면 글과 댓글을 쓸 수 있어요.</p>
       )}
 
-      {!locked && !showMeet && posts === null && <p className="muted">불러오는 중…</p>}
+      {!locked && !showMeet && posts === null && <Skeleton rows={2} />}
       {!locked && !showMeet && shown?.length === 0 && !error && (
         <div className="empty slim">
           <p>{kind === 'quote' ? '아직 수집한 문장이 없어요.' : `아직 올라온 ${current.label} 글이 없어요.`}</p>
