@@ -96,7 +96,7 @@ export default function Clubs({ myId, shelf, invite, onInviteUsed }: Props) {
   const others = clubs?.filter((c) => !c.members.includes(myId)) ?? [];
   const card = (c: Club) => (
     <button key={c.id} className="clubcard" onClick={() => open(c.id)}>
-      <span className="hcover">{c.cover && <img src={c.cover} alt="" loading="lazy" referrerPolicy="no-referrer" />}</span>
+      <span className="hcover">{c.cover ? <img src={c.cover} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="nthumb-t">{c.title}</span>}</span>
       <span className="htext">
         <strong>{c.name}</strong>
         <span>{c.title}</span>

@@ -180,7 +180,7 @@ export default function ClubRoom({ club, myId, shelf, onBack, onMember, onJoinPr
       <button className="link back" onClick={onBack}>← 모임 목록</button>
 
       <header className="roomhead">
-        <span className="hcover">{club.cover && <img src={club.cover} alt="" referrerPolicy="no-referrer" />}</span>
+        <span className="hcover">{club.cover ? <img src={club.cover} alt="" referrerPolicy="no-referrer" /> : <span className="nthumb-t">{club.title}</span>}</span>
         <div>
           <h2>{club.name}</h2>
           <p className="muted small">{club.title}{club.author && `, ${club.author}`}</p>

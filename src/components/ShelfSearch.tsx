@@ -77,8 +77,8 @@ export default function ShelfSearch({ items, onOpen, children }: Props) {
           {results.map(({ r, where, text }) => (
             <li key={r.id}>
               <button className="bookrow" onClick={() => onOpen(r.id)}>
-                <span className="nthumb" style={{ background: spineStyle(r).color }}>
-                  {r.cover && <img src={r.cover} alt="" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = 'none')} />}
+                <span className="nthumb" style={{ background: spineStyle(r).color, color: spineStyle(r).ink }}>
+                  {r.cover ? <img src={r.cover} alt="" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = 'none')} /> : <span className="nthumb-t">{r.title}</span>}
                 </span>
                 <span className="ninfo">
                   <strong>{r.title}</strong>

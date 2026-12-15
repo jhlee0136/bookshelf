@@ -80,7 +80,7 @@ export function BookHits({ search, onChoose }: { search: ReturnType<typeof useBo
       {hits.map((h) => (
         <li key={h.isbn}>
           <button type="button" onClick={() => onChoose(h)}>
-            <span className="hcover">{h.cover && <img src={h.cover} alt="" loading="lazy" referrerPolicy="no-referrer" />}</span>
+            <span className="hcover">{h.cover ? <img src={h.cover} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="nthumb-t">{h.title}</span>}</span>
             <span className="htext">
               <strong>{h.title}</strong>
               <span>{[h.author, h.publisher, h.year].filter(Boolean).join(', ')}</span>

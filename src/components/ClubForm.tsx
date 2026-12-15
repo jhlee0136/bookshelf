@@ -120,7 +120,7 @@ export default function ClubForm({ club, onCancel, onSubmit }: Props) {
         {club && msg && <p className="warn" role="alert">{msg}</p>}
         {book && !search.hits && (
           <div className="clubbook">
-            <span className="hcover">{book.cover && <img src={book.cover} alt="" referrerPolicy="no-referrer" />}</span>
+            <span className="hcover">{book.cover ? <img src={book.cover} alt="" referrerPolicy="no-referrer" /> : <span className="nthumb-t">{book.title}</span>}</span>
             <span className="htext">
               <strong>{book.title}</strong>
               <span>{book.author}</span>
