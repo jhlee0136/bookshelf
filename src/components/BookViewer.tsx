@@ -53,6 +53,21 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
   // 좁은 화면(휴대폰)에서는 두 쪽을 나란히 펼칠 수 없어서 한 쪽씩 보여 준다: 책 정보 ↔ 글귀
   const [side, setSide] = useState<'info' | 'quotes'>('info');
   const swipe = useRef<number | null>(null);
+  // 글을 쓰려고 키보드가 올라오면 화면 높이가 줄어, 높이에 맞춘 책이 작아진다.
+  // 책 크기는 열 때의 높이로 고정하고, 화면을 돌려 폭이 바뀔 때만 다시 잰다.
+  const stageEl = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let w = window.innerWidth;
+    const fix = () => stageEl.current?.style.setProperty('--vh0', `${window.innerHeight}px`);
+    fix();
+    const onResize = () => {
+      if (window.innerWidth === w) return; // 높이만 바뀌면 키보드
+      w = window.innerWidth;
+      fix();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const fileRef = useRef<HTMLInputElement>(null);
   const [review, setReview] = useState(r.review ?? '');
   const dirty = review !== (r.review ?? '');
@@ -347,6 +362,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
   return (
     <div className="overlay" onClick={close}>
       <div
+        ref={stageEl}
         className="stage"
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => (swipe.current = e.touches[0].clientX)}

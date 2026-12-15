@@ -142,7 +142,7 @@ textarea { resize: vertical; }
 
 .book {
   /* 화면 크기에 맞춰 커진다: 가로는 화면 폭의 36%, 세로는 화면 높이의 58%를 넘지 않게 */
-  --w: clamp(300px, min(36vw, 58vh), 580px); --h: calc(var(--w) * 1.4);
+  --w: clamp(300px, min(36vw, calc(var(--vh0, 100vh) * .58)), 580px); --h: calc(var(--w) * 1.4);
   position: relative; width: var(--w); height: var(--h);
   transform-style: preserve-3d;
   transition: transform 1s cubic-bezier(.3, .7, .2, 1), opacity .5s;
@@ -207,7 +207,7 @@ blockquote { margin: 0; padding-left: 14px; border-left: 1.5px solid var(--ink);
   .app { padding: 0 18px 60px; }
   /* 휴대폰: 한 쪽씩 보여 준다. 책 정보 쪽은 펼침의 왼쪽, 글귀 쪽은 오른쪽 */
   /* 책 정보 쪽에 별점·감상·저장 버튼까지 들어가도록 휴대폰에서는 세로를 더 길게 */
-  .book { --w: clamp(240px, min(84vw, 56vh), 340px); --h: min(calc(var(--w) * 1.8), 80dvh); }
+  .book { --w: clamp(240px, min(84vw, calc(var(--vh0, 100vh) * .56)), 340px); --h: min(calc(var(--w) * 1.8), calc(var(--vh0, 100vh) * .8)); }
   .book.open.side-info { transform: translateX(var(--w)); }
   .book.open.side-quotes { transform: translateX(0); }
   .overlay { overflow-x: hidden; padding: var(--space-sm); }
@@ -717,7 +717,7 @@ textarea.ruled, .qrow input { border-radius: 0; }
   .fbtn { min-height: 40px; }
 
   /* 펼친 책은 화면을 더 넓게 */
-  .book { --w: clamp(260px, min(90vw, 60dvh), 400px); }
+  .book { --w: clamp(260px, min(90vw, calc(var(--vh0, 100vh) * .6)), 400px); }
   .page { font-size: 16px; padding: calc(var(--w) * .07) calc(var(--w) * .075); }
   .page textarea, .qrow input { font-size: 16px; }
   .stars button { min-width: 34px; min-height: 34px; }
