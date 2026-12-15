@@ -1509,3 +1509,11 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .recotab li { display: flex; align-items: center; gap: var(--space-sm); }
 .recotab .ninfo { flex: 1; min-width: 0; }
 .recotab .vispick { width: 100%; }
+
+/* 상단 아이콘(알림, 메시지, 밤 화면)은 칸도 크기도 간격도 같게 */
+.top .themebtn svg { width: 24px; height: 24px; }
+@media (min-width: 701px) {
+  .top .headwrap + .headwrap { margin-left: 0; }
+  .top .headwrap, .top .themebtn { width: var(--tap); }
+  .top .headwrap + .headwrap, .top .headwrap + .themebtn { margin-left: calc(var(--space-sm) - var(--space-lg)); }
+}
