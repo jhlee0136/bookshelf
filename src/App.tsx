@@ -148,6 +148,7 @@ function Main({ me }: { me: Me | null }) {
 
   return (
     <div className="app">
+      <a className="skip" href="#main">본문으로 건너뛰기</a>
       {/* 상단에는 나(ID), 알림, 메시지만. 화면 이동은 메뉴에서 한다 */}
       <header className="top">
         {me ? (
@@ -160,6 +161,7 @@ function Main({ me }: { me: Me | null }) {
         ) : (
           <h1>읽은 책장</h1>
         )}
+        {me && <h1 className="sr-only">읽은 책장</h1>}
         {/* 휴대폰에서는 화면 아래 고정 메뉴바가 된다. 가운데가 책 등록 */}
         <nav className="tabs" aria-label="메뉴">
           {tabButton('today', '오늘')}
@@ -198,7 +200,7 @@ function Main({ me }: { me: Me | null }) {
         </div>
       )}
 
-      <main>
+      <main id="main" tabIndex={-1}>
         {library && (
           <nav className="sections subnav" aria-label="내 서재">
             {subButton('책장', tab === 'shelf' && shelfView === 'books', () => openShelf('books'))}

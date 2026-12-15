@@ -1,4 +1,5 @@
 import { useBack } from '../back';
+import { useEscape } from '../useEscape';
 import { useSwipeDown } from '../swipe';
 import InstallHint from './InstallHint';
 import Privacy from './Privacy';
@@ -24,6 +25,7 @@ type Check = 'idle' | 'checking' | 'ok' | 'taken' | 'error';
 
 export default function ProfileDialog({ profile, first, onSave, onClose, onSignOut, onFollowList }: Props) {
   useBack(!first, onClose); // 처음 ID 를 정할 때는 닫히지 않는다
+  useEscape(first ? undefined : onClose);
   const sheet = useSwipeDown(onClose, !first);
   // 자동으로 붙은 임시 ID(user_…)는 비워서 시작
   const [handle, setHandle] = useState(profile.handleSet ? profile.handle : '');
@@ -115,7 +117,7 @@ export default function ProfileDialog({ profile, first, onSave, onClose, onSignO
 
   return (
     <div className="overlay" onClick={first ? undefined : onClose}>
-      <form ref={sheet} className={`dialog ${first ? '' : 'swipeable'}`} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+      <form ref={sheet} role="dialog" aria-modal="true" aria-label={first ? '프로필 만들기' : '프로필과 설정'} className={`dialog ${first ? '' : 'swipeable'}`} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <h2>{first ? '사용할 ID를 정해 주세요' : '프로필과 설정'}</h2>
         {first && <p className="muted small">다른 사람이 나를 찾고 팔로우할 때 쓰는 ID예요. 나중에 바꿀 수 있어요.</p>}
 

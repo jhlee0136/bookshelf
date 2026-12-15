@@ -94,8 +94,8 @@ export default function Today({ items, liked, likedReady, onOpen, onAdd, onShelf
         {q.note && <p className="mynote">{q.note}</p>}
         <figcaption>
           <button className="tbook" onClick={openSource}>
-            <span className="nthumb" style={{ background: spineStyle(q as unknown as Reading).color }}>
-              {q.cover && <img src={q.cover} alt="" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = 'none')} />}
+            <span className="nthumb" style={{ background: spineStyle(q as unknown as Reading).color, color: spineStyle(q as unknown as Reading).ink }}>
+              {q.cover ? <img src={q.cover} alt="" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = 'none')} /> : <span className="nthumb-t">{q.title}</span>}
             </span>
             <span className="ninfo">
               <strong>{q.title}</strong>

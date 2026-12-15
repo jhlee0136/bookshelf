@@ -1,4 +1,5 @@
 import { useBack } from '../back';
+import { useEscape } from '../useEscape';
 import { useState } from 'react';
 import type { Club, NewClub } from '../clubs';
 import { Toggle } from './Toggles';
@@ -16,6 +17,7 @@ type Picked = Pick<BookHit, 'isbn' | 'title' | 'author' | 'cover'>;
 /** 새 모임: 책 고르기 → 이름·소개·기간. 수정할 때는 책을 바꾸지 않는다 */
 export default function ClubForm({ club, onCancel, onSubmit }: Props) {
   useBack(true, onCancel);
+  useEscape(onCancel);
   const [query, setQuery] = useState('');
   const search = useBookSearch();
   const [book, setBook] = useState<Picked | null>(club ?? null);
@@ -68,6 +70,9 @@ export default function ClubForm({ club, onCancel, onSubmit }: Props) {
   return (
     <div className="overlay" onClick={onCancel}>
       <form
+        role="dialog"
+        aria-modal="true"
+        aria-label={club ? '모임 정보 고치기' : '모임 만들기'}
         className="dialog"
         onClick={(e) => e.stopPropagation()}
         onSubmit={async (e) => {

@@ -134,10 +134,7 @@ export default function Explore({ readers, following, loading, error, onToggleFo
   return (
     <div>
       {sections}
-      <div className="exhead">
-        <h2 className="exh">사람들이 밑줄 그은 문장</h2>
-        <button className="link" onClick={() => onFollowList('followers')}>팔로워·팔로잉</button>
-      </div>
+      <h2 className="sr-only">사람들이 밑줄 그은 문장</h2>
 
       <div className="exbar">
         <div className="search">
@@ -158,6 +155,7 @@ export default function Explore({ readers, following, loading, error, onToggleFo
             <button className={only ? 'on' : ''} onClick={() => setOnly(true)}>팔로잉</button>
           </div>
         )}
+        <button className="link exfollow" onClick={() => onFollowList('followers')}>팔로워·팔로잉</button>
       </div>
 
       {error && <p className="warn">{error}</p>}

@@ -1,4 +1,5 @@
 import { useBack } from '../back';
+import { useEscape } from '../useEscape';
 import { useState } from 'react';
 import type { Reading, Visibility } from '../types';
 import { VisibilityPick } from './Toggles';
@@ -19,6 +20,7 @@ interface Props {
 
 export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSave, showVisibility, onWish, wishing }: Props) {
   useBack(true, onCancel);
+  useEscape(onCancel);
   const [query, setQuery] = useState(''); // 제목·작가·출판사 또는 ISBN
   const [picked, setPicked] = useState(''); // 검색 결과에서 고른 책의 ISBN
   const search = useBookSearch();
@@ -86,6 +88,9 @@ export default function AddBookDialog({ initialStart, initialEnd, onCancel, onSa
   return (
     <div className="overlay" onClick={onCancel}>
       <form
+        role="dialog"
+        aria-modal="true"
+        aria-label={wishing ? '읽고 싶은 책 담기' : '책 등록'}
         className="dialog addbook"
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {

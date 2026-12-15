@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useBack } from '../back';
+import { useEscape } from '../useEscape';
 
 // 문의받을 이메일 주소. 비어 있으면 '준비 중'으로 보인다
 const CONTACT = '';
@@ -7,10 +8,11 @@ const SINCE = '2026년 12월 11일';
 
 export default function Privacy({ onClose }: { onClose: () => void }) {
   useBack(true, onClose);
+  useEscape(onClose);
 
   return createPortal(
     <div className="overlay" onClick={(e) => { e.stopPropagation(); onClose(); }}>
-      <article className="dialog privacy" onClick={(e) => e.stopPropagation()} aria-label="개인정보 처리방침">
+      <article className="dialog privacy" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="개인정보 처리방침">
         <h2>개인정보 처리방침</h2>
         <p>‘읽은 책장’은 독서 기록에 필요한 정보만 받고, 광고에 쓰거나 팔지 않습니다.</p>
 
