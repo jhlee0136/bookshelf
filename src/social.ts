@@ -300,10 +300,22 @@ export function useMessages(me: Me | null) {
   }, [me, load]);
 
   const send = useCallback(
-    async (to: string, body: string) => {
+    async (to: string, body: string, partner?: Owner) => {
       if (!me) return;
-      check(await db().from('messages').insert({ sender_id: me.id, recipient_id: to, body }));
-      await load();
+      // 서버 응답과 목록 새로고침을 기다리지 않고 먼저 화면에 보여 준다
+      const tmp: Message = { id: `tmp-${Date.now()}`, mine: true, body, at: new Date().toISOString(), read: false };
+      setThreads((p) => {
+        const has = p.some((t) => t.partner.id === to);
+        if (has) return p.map((t) => (t.partner.id === to ? { ...t, messages: [...t.messages, tmp] } : t));
+        return partner ? [{ partner, messages: [tmp], unread: 0 }, ...p] : p;
+      });
+      try {
+        check(await db().from('messages').insert({ sender_id: me.id, recipient_id: to, body }));
+      } catch (e) {
+        setThreads((p) => p.map((t) => ({ ...t, messages: t.messages.filter((m) => m.id !== tmp.id) })));
+        throw e;
+      }
+      void load(); // 진짜 id 로 바꾸는 새로고침은 뒤에서
     },
     [me, load],
   );

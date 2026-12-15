@@ -100,11 +100,12 @@ function Chat({ dm, partner, onBack, onPerson }: { dm: Props['dm']; partner: Own
     if (!body || busy) return;
     setBusy(true);
     setFailed(false);
+    setText('');
     try {
-      await dm.send(partner.id, body);
-      setText('');
+      await dm.send(partner.id, body, partner);
     } catch (ex) {
       console.error(ex);
+      setText(body); // 못 보냈으면 쓴 글을 돌려준다
       setFailed(true);
     } finally {
       setBusy(false);
