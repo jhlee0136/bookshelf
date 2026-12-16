@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { Reading } from '../types';
 import { KDC_CLASSES, isDone, spineStyle, yearLabel, yearOf } from '../lib';
 import Decor from './Decor';
+import ShareShelf from './ShareShelf';
 
 interface Props {
   items: Reading[];
@@ -127,6 +128,7 @@ export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
   };
   // 한 번에 한 해의 책장만 보여 준다. '전체'는 분류별에서만 고를 수 있다
   const [picked, setPicked] = useState<number | 'all' | null>(null);
+  const [sharing, setSharing] = useState(false);
   const years = [...new Set(items.map(yearOf))].sort((a, b) => b - a);
   const year =
     picked === 'all' && mode === 'kdc' ? 'all'
@@ -168,6 +170,19 @@ export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
           ))}
         </select>
       </div>
+
+      {!readOnly && (
+        <div className="shelftool">
+          <button type="button" className="ghost" onClick={() => setSharing(true)}>책장 공유</button>
+        </div>
+      )}
+      {sharing && (
+        <ShareShelf
+          title={year === 'all' ? '지금까지 읽은 책장' : year ? `${year}년에 읽은 책장` : '읽은 책장'}
+          groups={group(shown, mode).map((g) => ({ label: g.name && `${g.code === '—' ? '' : `${g.code} `}${g.name}`, books: g.books }))}
+          onClose={() => setSharing(false)}
+        />
+      )}
 
       <div className="shelves">
         {group(shown, mode).map((g, gi) => {
