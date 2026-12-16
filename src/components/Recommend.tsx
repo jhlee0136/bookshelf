@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useBack } from '../back';
 import { useEscape } from '../useEscape';
-import { recommend, type LibBook } from '../library';
+import { recommend, uniqueWorks, type LibBook, type Work } from '../library';
+import type { Reading } from '../types';
 import Skeleton from './Skeleton';
 
 interface Props {
   isbn: string;
   title: string;
+  items?: Reading[]; // 내 책장
   wished: string[]; // 이미 담은 책의 isbn
   onWish: (b: LibBook) => void;
   onLibrary?: (isbn: string, title: string) => void;
@@ -19,11 +21,11 @@ const TYPES = [
 ];
 
 /** 이 책과 함께 읽힌 책. 마음에 들면 읽고 싶은 책에 담는다 */
-export default function Recommend({ isbn, title, wished, onWish, onLibrary, onClose }: Props) {
+export default function Recommend({ isbn, title, items: mine = [], wished, onWish, onLibrary, onClose }: Props) {
   useBack(true, onClose);
   useEscape(onClose);
   const [type, setType] = useState<'mania' | 'reader'>('mania');
-  const [items, setItems] = useState<LibBook[] | null>(null);
+  const [found, setItems] = useState<LibBook[] | null>(null);
   const [err, setErr] = useState('');
   const [tries, setTries] = useState(0);
 
@@ -38,6 +40,10 @@ export default function Recommend({ isbn, title, wished, onWish, onLibrary, onCl
       live = false;
     };
   }, [isbn, type, tries]);
+
+  // 지금 보는 책과 내 책장의 책은 다른 판본이어도 빼고, 같은 작품은 한 번만
+  const taken: Work[] = [{ title }, ...mine.map((r) => ({ title: r.title, author: r.author }))];
+  const items = found && uniqueWorks(found.filter((b) => b.isbn !== isbn && !mine.some((r) => r.isbn === b.isbn)), taken);
 
   return (
     <div className="overlay" onClick={onClose}>

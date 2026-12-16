@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Reading } from '../types';
-import { hotBooks, libraryAvailable, popularBooks, recommend, usePlace, type LibBook } from '../library';
+import { hotBooks, libraryAvailable, popularBooks, recommend, uniqueWorks, usePlace, type LibBook, type Work } from '../library';
 import { REGIONS } from '../regions';
 import { isDone } from '../lib';
 import Skeleton from './Skeleton';
@@ -84,11 +84,14 @@ export default function RecommendTab({ items, wished, onWish, onLibrary }: Props
     libraryAvailable && seeds.length ? () => Promise.all(seeds.map((s) => recommend(s.isbn, type).then((r) => ({ seed: s, items: r.items })))) : null,
     [seedKey, type],
   );
-  const [hot, retryHot] = useLoad(libraryAvailable ? () => hotBooks().then((r) => r.items.slice(0, 6)) : null, []);
+  const [hot, retryHot] = useLoad(libraryAvailable ? () => hotBooks().then((r) => r.items) : null, []);
   const region = scope === 'mine' ? place.region : '';
-  const [pop, retryPop] = useLoad(libraryAvailable ? () => popularBooks(region).then((r) => r.items.slice(0, 8)) : null, [region]);
+  const [pop, retryPop] = useLoad(libraryAvailable ? () => popularBooks(region).then((r) => r.items) : null, [region]);
 
-  const skip = new Set(mine);
+  // 내 책장의 책은 ISBN 이 다른 판본이어도 추천하지 않는다
+  const fresh = (list: LibBook[]) => list.filter((b) => !mine.includes(b.isbn));
+  const shelf = (): Work[] => items.map((r) => ({ title: r.title, author: r.author }));
+  const recSeen = shelf(); // 기준 책이 달라도 같은 작품은 한 번만
   const placeName = REGIONS.find((r) => r.code === place.region)?.name;
 
   if (!libraryAvailable) return <div className="empty slim"><p>추천 정보를 아직 연결하지 못했어요.</p></div>;
@@ -107,7 +110,7 @@ export default function RecommendTab({ items, wished, onWish, onLibrary }: Props
         {seeds.length > 0 && rec.status === 'error' && <Retry onRetry={retryRec} />}
         {rec.status === 'ok' &&
           rec.data.map(({ seed, items: list }) => {
-            const shown = list.filter((b) => !skip.has(b.isbn)).slice(0, 4);
+            const shown = uniqueWorks(fresh(list), recSeen, 4);
             return (
               <div key={seed.id} className="recgroup">
                 <h3>‘{seed.title}’과 함께 읽힌 책</h3>
@@ -125,7 +128,7 @@ export default function RecommendTab({ items, wished, onWish, onLibrary }: Props
         <h2 id="hot-h">요즘 뜨는 책</h2>
         <p className="muted small">최근 대출이 빠르게 늘어난 책이에요.</p>
         <Status s={hot as Load<unknown[]>} empty="아직 보여 드릴 책이 없어요." onRetry={retryHot} />
-        {hot.status === 'ok' && <ul>{hot.data.filter((b) => !mine.includes(b.isbn)).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} onLibrary={onLibrary} />)}</ul>}
+        {hot.status === 'ok' && <ul>{uniqueWorks(fresh(hot.data), shelf(), 6).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} onLibrary={onLibrary} />)}</ul>}
       </section>
 
       <section aria-labelledby="pop-h">
@@ -137,7 +140,7 @@ export default function RecommendTab({ items, wished, onWish, onLibrary }: Props
         </div>
         {!place.region && <p className="muted small">읽고 싶은 책의 ‘도서관에서 찾기’에서 지역을 고르면, 내 지역의 인기 책도 볼 수 있어요.</p>}
         <Status s={pop as Load<unknown[]>} empty="아직 보여 드릴 책이 없어요." onRetry={retryPop} />
-        {pop.status === 'ok' && <ul>{pop.data.filter((b) => !mine.includes(b.isbn)).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} onLibrary={onLibrary} note={b.loans ? `${b.loans.toLocaleString()}회 대출` : undefined} />)}</ul>}
+        {pop.status === 'ok' && <ul>{uniqueWorks(fresh(pop.data), shelf(), 8).map((b) => <BookLine key={b.isbn} b={b} has={wished.includes(b.isbn)} onWish={onWish} onLibrary={onLibrary} note={b.loans ? `${b.loans.toLocaleString()}회 대출` : undefined} />)}</ul>}
       </section>
 
       <p className="credit">도서관 정보나루 (최근 36개월 대출 기록 기준)</p>

@@ -399,7 +399,7 @@ function Main({ me }: { me: Me | null }) {
       )}
       {libFind && <LibraryFinder isbn={libFind.isbn} title={libFind.title} onClose={() => setLibFind(null)} />}
       {rec && (
-        <Recommend isbn={rec.isbn} title={rec.title} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} onLibrary={(isbn, title) => setLibFind({ isbn, title })} onClose={() => setRec(null)} />
+        <Recommend isbn={rec.isbn} title={rec.title} items={items} wished={wishes.items.map((w) => w.isbn)} onWish={wishFromHit} onLibrary={(isbn, title) => setLibFind({ isbn, title })} onClose={() => setRec(null)} />
       )}
 
       {same && me && (

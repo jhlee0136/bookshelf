@@ -34,12 +34,63 @@ async function get<T>(q: Record<string, string>): Promise<T> {
   return data as T;
 }
 
+// ---------- 같은 작품 묶기: 정보나루는 판본마다 ISBN 이 다른 항목을 따로 준다 ----------
+export interface Work {
+  title: string;
+  author?: string;
+}
+
+const squash = (s: string) => s.toLowerCase().replace(/[\s.·]/g, '');
+
+/** 부제(':' 뒤)와 '(개정판)' 같은 덧말을 뺀 본제목 */
+const mainTitle = (s: string) => {
+  const main = s.split(/[:：]/)[0];
+  return squash(main.replace(/[([][^)\]]*[)\]]/g, '')) || squash(main);
+};
+
+/** '지은이: 한강 ;옮긴이: …', '한강 지음' 에서 첫 번째 사람의 이름만 */
+const mainAuthor = (s: string) =>
+  squash(
+    s
+      .replace(/^[\s[]*(저자|지은이|원작|지음|글)\s*:/, '')
+      .split(/[,;|/&(]|\s외(\s|$)/)[0]
+      .replace(/[[\]]/g, '')
+      .replace(/\s+(지음|지은이|원작|글|그림|저|저자|역|옮김|엮음|편저|편)\s*$/, ''),
+  );
+
+/** 본제목과 지은이가 같으면 같은 작품. 지은이를 모르는 쪽이 있으면 본제목만 본다 */
+const sameWork = (a: Work, b: Work) => {
+  if (mainTitle(a.title) !== mainTitle(b.title)) return false;
+  const x = mainAuthor(a.author ?? '');
+  const y = mainAuthor(b.author ?? '');
+  return !x || !y || x === y;
+};
+
+/**
+ * 작품마다 한 번만 남긴다. taken(내 책장 등)에 있는 작품은 뺀다.
+ * 남긴 책은 taken 에 더하므로, 같은 배열을 다시 넘기면 여러 목록에 걸쳐서도 겹치지 않는다
+ */
+export function uniqueWorks(books: LibBook[], taken: Work[], limit = Infinity) {
+  const out: LibBook[] = [];
+  for (const b of books) {
+    if (out.length >= limit) break;
+    if (taken.some((w) => sameWork(w, b))) continue;
+    taken.push(b);
+    out.push(b);
+  }
+  return out;
+}
+
+// '흰 :한강 소설' 처럼 붙어 온 부제 표시를 '흰: 한강 소설' 로 다듬는다
+const tidyTitle = (s: string) => s.replace(/\s+[:：]\s*|[:：](?!\d)\s*/g, ': ').replace(/[\s:]+$/, '');
+const books = <T extends { items: LibBook[] }>(r: T): T => ({ ...r, items: r.items.map((b) => ({ ...b, title: tidyTitle(b.title) })) });
+
 export const libraryAvailable = !!BASE;
 export const findLibraries = (isbn: string, region: string, dtl: string) =>
   get<{ total: number; libs: Lib[] }>({ kind: 'find', isbn, region, ...(dtl ? { dtl } : {}) });
-export const recommend = (isbn: string, type: 'mania' | 'reader') => get<{ items: LibBook[] }>({ kind: 'recommend', isbn, type });
-export const popularBooks = (region: string) => get<{ items: LibBook[] }>({ kind: 'popular', ...(region ? { region } : {}) });
-export const hotBooks = () => get<{ date: string; items: LibBook[] }>({ kind: 'hot' });
+export const recommend = (isbn: string, type: 'mania' | 'reader') => get<{ items: LibBook[] }>({ kind: 'recommend', isbn, type }).then(books);
+export const popularBooks = (region: string) => get<{ items: LibBook[] }>({ kind: 'popular', ...(region ? { region } : {}) }).then(books);
+export const hotBooks = () => get<{ date: string; items: LibBook[] }>({ kind: 'hot' }).then(books);
 
 // 내 동네는 이 기기에 기억해 둔다
 const KEY = 'readlog.region';
