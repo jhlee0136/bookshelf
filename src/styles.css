@@ -1632,33 +1632,29 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .habitstreak { font-size: 14px; white-space: nowrap; }
 .habitstreak strong { font-family: var(--serif); font-size: 24px; font-variant-numeric: tabular-nums; }
 .habitweek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; text-align: center; font-size: 12px; }
-.habitweek li { display: flex; flex-direction: column; gap: var(--space-2xs); padding: var(--space-xs) 0; border: 1px solid var(--line); border-radius: var(--ctl); }
+.habitweek li { display: flex; align-items: center; justify-content: center; height: 30px; border: 1px solid var(--line); border-radius: var(--ctl); }
 .habitweek li.now { border-color: var(--ink); }
 .habitweek li.done { background: var(--accent); border-color: var(--accent); color: var(--color-accent-ink); }
 .habitweek li.rest { border-style: dashed; }
-.habitweek b { min-height: 16px; font-weight: 600; }
 
-/* 내 서재: 모은 소품 */
-.trinkets { max-width: 600px; margin: var(--space-xl) auto 0; word-break: keep-all; }
-.trinkets h3, .trinkets p { margin: 0 0 var(--space-2xs); }
-.trinkets ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2xs); margin: var(--space-sm) 0 0; padding: 0 var(--space-2xs); list-style: none; text-align: center; font-size: 11.5px; border-bottom: 10px solid var(--shelf-wood); }
-.trinkets li { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: var(--space-2xs); }
+/* 소품 서랍 */
+.trinkets { word-break: keep-all; }
+.trinkets h2, .trinkets p { margin: 0 0 var(--space-xs); }
+.trinkets ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-xs) var(--space-2xs); margin: var(--space-sm) 0; padding: 0; list-style: none; text-align: center; font-size: 11.5px; }
+.trinkets li { display: flex; flex-direction: column; justify-content: flex-end; }
 .trinkets svg { width: 100%; height: auto; }
 .trinkets .locked svg { filter: grayscale(1); opacity: .2; }
 .trinkets .locked span { color: var(--muted); }
 
 /* 책장에 소품 놓기 */
 .unit.decorated { --pad-r-last: var(--pad-r); }
-.onshelf, .trinkets li button { border: 0; background: none; padding: 0; color: inherit; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.onshelf { min-height: var(--tap); margin: 0 1px; align-self: flex-end; filter: drop-shadow(0 3px 2px var(--k-4a3a2626)); }
-.onshelf svg { display: block; width: 100%; height: auto; pointer-events: none; }
-.onshelf.held, .deco.dragging .trinkets li button[aria-pressed='true'] { opacity: .35; }
-.trinkets li button { display: flex; flex-direction: column; width: 100%; font: inherit; border-radius: var(--ctl); }
-.trinkets li button[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.onshelf, .trinkets li button { display: flex; flex-direction: column; width: 100%; font: inherit; border-radius: var(--ctl); cursor: pointer; }
 .trinkets li button.placed svg { opacity: .35; }
 .deco.dragging { cursor: grabbing; }
-.deco.dragging .trinkets { outline: 2px dashed var(--line); outline-offset: 6px; }
 .trkghost { position: fixed; left: 0; top: 0; z-index: var(--z-toast); pointer-events: none; filter: drop-shadow(0 8px 6px var(--k-4a3a2626)); }
 .trkghost svg { display: block; width: 100%; height: auto; }
 .heldbar { position: fixed; left: var(--space-sm); right: var(--space-sm); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: var(--z-sticky); max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--ink); border-radius: var(--ctl); background: var(--paper); color: var(--ink); font-size: 13.5px; word-break: keep-all; }
 .heldbar span { flex: 1; }
+.shelves.decoable .shelfrow { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.trktool { display: flex; justify-content: flex-end; margin: var(--space-xs) 0 0; }
+.trkbin { position: fixed; left: var(--space-sm); right: var(--space-sm); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: var(--z-sticky); max-width: 560px; margin: 0 auto; padding: var(--space-md); border: 2px dashed var(--ink); border-radius: var(--ctl); background: var(--paper); color: var(--ink); text-align: center; font-size: 14px; }

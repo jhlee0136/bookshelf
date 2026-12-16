@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Reading } from '../types';
 import { KDC_CLASSES, isDone, spineStyle, yearLabel, yearOf } from '../lib';
 import Decor from './Decor';
@@ -12,6 +12,7 @@ interface Props {
   readOnly?: boolean;
   places?: Places; // 책장에 놓은 소품
   held?: number | null; // 지금 옮기는 소품
+  tool?: ReactNode; // 책장 위에 두는 버튼
 }
 
 type Mode = 'time' | 'kdc';
@@ -137,7 +138,7 @@ function ShelfUnit({ books, index, onOpen, beside, held }: { books: Reading[]; i
   );
 }
 
-export default function Shelf({ items, onOpen, onAdd, readOnly, places, held }: Props) {
+export default function Shelf({ items, onOpen, onAdd, readOnly, places, held, tool }: Props) {
   const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) === 'kdc' ? 'kdc' : 'time'));
   const setMode = (m: Mode) => {
     setModeState(m);
@@ -151,8 +152,8 @@ export default function Shelf({ items, onOpen, onAdd, readOnly, places, held }: 
     : typeof picked === 'number' && years.includes(picked) ? picked
     : years[0];
   const shown = year === 'all' ? items : items.filter((r) => yearOf(r) === year);
-  // 소품은 '읽은 순서' 책장에만 놓는다. 자리가 바뀔 때만 새로 만든다 (줄 나누기를 다시 하므로)
-  const spots = mode === 'time' && places ? JSON.stringify(places) : '';
+  // 소품의 자리는 '어느 책 옆'이라 읽은 순서와 분류별 어디서든 그 책을 따라간다. 자리가 바뀔 때만 새로 만든다
+  const spots = places ? JSON.stringify(places) : '';
   const beside = useMemo<Beside>(() => {
     const map: Beside = new Map();
     for (const [day, p] of Object.entries(spots ? (JSON.parse(spots) as Places) : {})) {
@@ -198,7 +199,9 @@ export default function Shelf({ items, onOpen, onAdd, readOnly, places, held }: 
         </select>
       </div>
 
-      <div className={`shelves ${mode === 'time' && places ? 'decoable' : ''}`}>
+      {tool}
+
+      <div className={`shelves ${places ? 'decoable' : ''}`}>
         {group(shown, mode).map((g, gi) => {
           const pages = g.books.reduce((s, r) => s + (isDone(r) ? r.pages ?? 0 : 0), 0);
           return (

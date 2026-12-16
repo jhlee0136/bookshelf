@@ -1,5 +1,9 @@
 // 오늘의 목표 카드와, 목표를 채운 날이 쌓이면 열리는 서재 소품
+import { useRef } from 'react';
+import { useBack } from '../back';
 import { addDays } from '../lib';
+import { useSwipeDown } from '../swipe';
+import { useEscape } from '../useEscape';
 import { GOAL_MIN, GOAL_PAGES, REST_EVERY, type Habit } from '../habit';
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -40,7 +44,7 @@ export function HabitCard({ habit, running, onTimer }: { habit: Habit; running: 
           return (
             <li key={d} className={`${state} ${d === habit.today ? 'now' : ''}`}>
               <span>{DOW[new Date(`${d}T00:00`).getDay()]}</span>
-              <b>{state === 'done' ? '읽음' : state === 'rest' ? '쉼' : ''}</b>
+              {state && <span className="sr-only">{state === 'done' ? '읽음' : '쉬어간 날'}</span>}
             </li>
           );
         })}
@@ -60,36 +64,51 @@ export function TrinketArt({ day }: { day: number }) {
   return <svg viewBox="0 0 80 88" aria-hidden="true">{TRINKETS.find((t) => t.days === day)?.art}</svg>;
 }
 
-/** 내 서재: 지금까지 모은 소품. 끌어다 책장에 놓는다 */
-export function Trinkets({ total, placed, held }: { total: number; placed: Record<string, unknown>; held: number | null }) {
+/** 소품 서랍: 아래에서 올라온다. 고르면 놓는다 */
+export function TrinketDrawer({ total, placed, here, onPick, onClose }: {
+  total: number;
+  placed: Record<string, unknown>;
+  here: boolean; // 책장의 자리를 먼저 고르고 열었는지
+  onPick: (day: number) => void;
+  onClose: () => void;
+}) {
+  useBack(true, onClose);
+  useEscape(onClose);
+  const sheet = useSwipeDown(onClose);
+  // 길게 눌러 연 손가락을 뗄 때 생기는 누름은 무시한다. 서랍에서 새로 누른 것만 받는다
+  const pressed = useRef<EventTarget | null>(null);
+  const fresh = (e: React.MouseEvent) => e.detail === 0 || pressed.current !== null; // detail 0: 키보드
   return (
-    <section className="trinkets" aria-labelledby="trk-h">
-      <h3 id="trk-h">내 소품</h3>
-      <p className="muted small">목표를 채운 날이 {total}일이에요. 연속이 끊겨도 소품은 남아요.</p>
-      {total > 0 && <p className="muted small">길게 눌러 ‘읽은 순서’ 책장의 책 사이로 끌어다 놓아 보세요. 다시 여기로 끌면 치워져요.</p>}
-      <ul>
-        {TRINKETS.map((t) => {
-          const open = total >= t.days;
-          const label = <span>{open ? t.name : `${t.days}일`}</span>;
-          return (
-            <li key={t.days} className={open ? '' : 'locked'}>
-              {open ? (
-                <button type="button" data-trinket={t.days} aria-pressed={held === t.days} className={placed[t.days] ? 'placed' : ''}>
-                  <TrinketArt day={t.days} />
-                  {label}
-                  {placed[t.days] ? <span className="sr-only">, 책장에 놓음</span> : null}
-                </button>
-              ) : (
-                <>
-                  <TrinketArt day={t.days} />
-                  {label}
-                  <span className="sr-only">에 열려요</span>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <div className="overlay" onPointerDownCapture={(e) => (pressed.current = e.target)} onClick={(e) => pressed.current === e.currentTarget && e.target === e.currentTarget && onClose()}>
+      <div ref={sheet} role="dialog" aria-modal="true" aria-labelledby="trk-h" className="dialog trinkets swipeable">
+        <h2 id="trk-h">내 소품</h2>
+        <p className="muted small">
+          목표를 채운 날이 {total}일이에요. {total === 0 ? '하루 목표를 채우면 첫 소품이 열려요.' : here ? '고르면 방금 누른 자리에 놓여요.' : '고른 뒤 놓을 자리의 책을 눌러 주세요. 책장을 길게 눌러도 이 서랍이 열려요.'}
+        </p>
+        <ul>
+          {TRINKETS.map((t) => {
+            const open = total >= t.days;
+            return (
+              <li key={t.days} className={open ? '' : 'locked'}>
+                {open ? (
+                  <button type="button" data-pick={t.days} className={placed[t.days] ? 'placed' : ''} onClick={(e) => fresh(e) && onPick(t.days)}>
+                    <TrinketArt day={t.days} />
+                    <span>{t.name}</span>
+                    {placed[t.days] ? <span className="sr-only">, 책장에 놓음</span> : null}
+                  </button>
+                ) : (
+                  <>
+                    <TrinketArt day={t.days} />
+                    <span>{t.days}일</span>
+                    <span className="sr-only">에 열려요</span>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="actions"><button type="button" className="link" onClick={(e) => fresh(e) && onClose()}>닫기</button></div>
+      </div>
+    </div>
   );
 }
