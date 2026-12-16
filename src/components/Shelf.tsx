@@ -1,16 +1,22 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Reading } from '../types';
 import { KDC_CLASSES, isDone, spineStyle, yearLabel, yearOf } from '../lib';
 import Decor from './Decor';
+import { TrinketArt, trinketWidth } from './Habit';
+import type { Places } from '../trinkets';
 
 interface Props {
   items: Reading[];
   onOpen: (id: string) => void;
   onAdd: () => void;
   readOnly?: boolean;
+  places?: Places; // 책장에 놓은 소품
+  held?: number | null; // 지금 옮기는 소품
 }
 
 type Mode = 'time' | 'kdc';
+/** 책 하나의 앞뒤에 놓인 소품 */
+type Beside = Map<string, { before: number[]; after: number[] }>;
 const MODE_KEY = 'readlog.shelfMode';
 
 interface Group {
@@ -44,7 +50,11 @@ function group(items: Reading[], mode: Mode): Group[] {
 }
 
 // 책이 많으면 한 줄에 들어가는 만큼씩 끊어, 줄마다 선반을 하나씩 깐다
-function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
+function splitRows(books: Reading[], unit: HTMLElement, beside: Beside): Reading[][] {
+  const wide = (r: Reading) => {
+    const t = beside.get(r.id);
+    return spineStyle(r).width + (t ? [...t.before, ...t.after].reduce((a, day) => a + trinketWidth(day) + 2, 0) : 0);
+  };
   const css = getComputedStyle(unit);
   const num = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
   const gap = 2; // .row 의 책 사이 간격
@@ -52,7 +62,7 @@ function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
   const rows: Reading[][] = [[]];
   let used = 0;
   for (const r of books) {
-    const w = spineStyle(r).width;
+    const w = wide(r);
     const cur = rows[rows.length - 1];
     if (cur.length && used + gap + w > room(false)) {
       rows.push([r]);
@@ -63,7 +73,7 @@ function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
     }
   }
   // 마지막 줄은 옆에 놓는 소품(램프, 화분)이 있어 더 좁다
-  const width = (list: Reading[]) => list.reduce((s, r) => s + spineStyle(r).width, 0) + gap * Math.max(0, list.length - 1);
+  const width = (list: Reading[]) => list.reduce((s, r) => s + wide(r), 0) + gap * Math.max(0, list.length - 1);
   while (rows[rows.length - 1].length > 1 && width(rows[rows.length - 1]) > room(true)) {
     const last = rows[rows.length - 1];
     rows.push([last.pop()!]);
@@ -71,31 +81,38 @@ function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
   return rows;
 }
 
-function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; onOpen: (id: string) => void }) {
+function ShelfUnit({ books, index, onOpen, beside, held }: { books: Reading[]; index: number; onOpen: (id: string) => void; beside: Beside; held?: number | null }) {
+  const decorated = books.some((r) => beside.has(r.id)); // 직접 놓은 소품이 있으면 기본 소품은 치운다
   const ref = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState<Reading[][]>([books]);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const fit = () => {
-      const next = splitRows(books, el);
+      const next = splitRows(books, el, beside);
       setRows((old) => (old.length === next.length && old.every((row, i) => row.length === next[i].length && row.every((r, j) => r === next[i][j])) ? old : next));
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [books]);
+  }, [books, beside, decorated]);
+  const trinket = (day: number) => (
+    <button key={day} type="button" className={`onshelf ${held === day ? 'held' : ''}`} data-trinket={day} style={{ width: trinketWidth(day) }} aria-label="책장에 놓은 소품 옮기기">
+      <TrinketArt day={day} />
+    </button>
+  );
   return (
-    <div className="unit" ref={ref}>
-      <Decor n={index} />
+    <div className={`unit ${decorated ? 'decorated' : ''}`} ref={ref}>
+      {!decorated && <Decor n={index} />}
       {rows.map((row, i) => (
         <div key={i} className={`shelfrow ${i === rows.length - 1 ? 'last' : ''}`}>
           <div className={`row ${i === rows.length - 1 ? 'last' : ''}`}>
             {row.map((r) => {
               const s = spineStyle(r);
               return (
-                <span key={r.id} className="slot">
+                <span key={r.id} className="slot" data-book={r.id}>
+                  {beside.get(r.id)?.before.map(trinket)}
                   <button
                     className={`spine ${isDone(r) ? '' : 'reading'}`}
                     data-v={s.variant}
@@ -108,6 +125,7 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
                     {r.kdc && <span className="sticker">{r.kdc}</span>}
                     {!isDone(r) && <i className="ribbon" />}
                   </button>
+                  {beside.get(r.id)?.after.map(trinket)}
                 </span>
               );
             })}
@@ -119,7 +137,7 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
   );
 }
 
-export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
+export default function Shelf({ items, onOpen, onAdd, readOnly, places, held }: Props) {
   const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) === 'kdc' ? 'kdc' : 'time'));
   const setMode = (m: Mode) => {
     setModeState(m);
@@ -133,6 +151,17 @@ export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
     : typeof picked === 'number' && years.includes(picked) ? picked
     : years[0];
   const shown = year === 'all' ? items : items.filter((r) => yearOf(r) === year);
+  // 소품은 '읽은 순서' 책장에만 놓는다. 자리가 바뀔 때만 새로 만든다 (줄 나누기를 다시 하므로)
+  const spots = mode === 'time' && places ? JSON.stringify(places) : '';
+  const beside = useMemo<Beside>(() => {
+    const map: Beside = new Map();
+    for (const [day, p] of Object.entries(spots ? (JSON.parse(spots) as Places) : {})) {
+      const t = map.get(p.anchor) ?? { before: [], after: [] };
+      (p.before ? t.before : t.after).push(Number(day));
+      map.set(p.anchor, t);
+    }
+    return map;
+  }, [spots]);
 
   if (items.length === 0 && readOnly) {
     return <div className="empty"><p>볼 수 있는 책이 아직 없어요.</p></div>;
@@ -169,7 +198,7 @@ export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
         </select>
       </div>
 
-      <div className="shelves">
+      <div className={`shelves ${mode === 'time' && places ? 'decoable' : ''}`}>
         {group(shown, mode).map((g, gi) => {
           const pages = g.books.reduce((s, r) => s + (isDone(r) ? r.pages ?? 0 : 0), 0);
           return (
@@ -181,7 +210,7 @@ export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
                   {g.books.length}권{pages > 0 && `, ${pages.toLocaleString()}쪽`}
                 </small>
               </h2>
-              <ShelfUnit books={g.books} index={gi} onOpen={onOpen} />
+              <ShelfUnit books={g.books} index={gi} onOpen={onOpen} beside={beside} held={held} />
             </section>
           );
         })}

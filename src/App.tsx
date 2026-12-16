@@ -37,7 +37,8 @@ import LibraryFinder from './components/LibraryFinder';
 import Recommend from './components/Recommend';
 import AuthorBooks from './components/AuthorBooks';
 import TimerDialog, { TimerChip } from './components/TimerDialog';
-import { HabitCard, Trinkets } from './components/Habit';
+import { HabitCard } from './components/Habit';
+import TrinketShelf from './components/TrinketShelf';
 import { habitOf, usePages } from './habit';
 import { minutesFor, useTimer } from './timer';
 import RecommendTab from './components/RecommendTab';
@@ -299,8 +300,7 @@ function Main({ me }: { me: Me | null }) {
                 {(searchButton) => (
                   <>
                     <Summary items={items} onOpen={openMine} uid={me?.id ?? null} searchButton={searchButton} />
-                    <Shelf items={items} onOpen={openMine} onAdd={() => setAdding({})} />
-                    <Trinkets total={habit.total} />
+                    <TrinketShelf items={items} total={habit.total} who={me?.id ?? null} onOpen={openMine} onAdd={() => setAdding({})} />
                   </>
                 )}
               </ShelfSearch>

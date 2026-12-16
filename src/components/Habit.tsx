@@ -4,14 +4,18 @@ import { GOAL_MIN, GOAL_PAGES, REST_EVERY, type Habit } from '../habit';
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
+// w: 책장에 놓았을 때의 너비(px)
 export const TRINKETS = [
-  { days: 1, name: '새싹', art: <><path d="M28 62h24l-4 22H32z" fill="#c68c6d" /><path d="M40 62V44" stroke="#6a8072" strokeWidth="3" /><path d="M40 50C28 50 22 42 22 34c12 0 18 6 18 16zM40 46c0-10 6-18 20-18 0 12-8 18-20 18z" fill="#7d9183" /></> },
-  { days: 3, name: '찻잔', art: <><path d="M20 52h34v14c0 10-8 16-17 16s-17-6-17-16z" fill="#efe9dd" stroke="#b9ae98" strokeWidth="1.5" /><path d="M54 57c12-2 12 15-2 15" fill="none" stroke="#b9ae98" strokeWidth="3" /><path d="M30 44c-5-7 5-9 0-17M43 44c-5-7 5-9 0-17" fill="none" stroke="#a9bccb" strokeWidth="2" strokeLinecap="round" /></> },
-  { days: 7, name: '고양이', art: <><ellipse cx="38" cy="68" rx="19" ry="16" fill="#d99a63" /><circle cx="38" cy="42" r="15" fill="#d99a63" /><path d="M25 36l2-17 12 11zM51 36l-2-17-12 11z" fill="#c4824c" /><path d="M56 76c14 2 18-12 10-20" fill="none" stroke="#c4824c" strokeWidth="6" strokeLinecap="round" /><path d="M31 41h4M41 41h4M36 49q2 2 4 0" stroke="#3b2a1c" strokeWidth="2" fill="none" strokeLinecap="round" /></> },
-  { days: 14, name: '지구본', art: <><circle cx="40" cy="42" r="24" fill="#8fb0c4" /><path d="M24 34c10-6 16 2 12 8s2 12-6 14c-6-4-10-14-6-22zM50 24c8 4 14 14 10 22-6 2-12-6-8-10s-4-6-2-12z" fill="#7d9183" /><path d="M16 24a30 30 0 0 0 42 42" fill="none" stroke="#a99572" strokeWidth="3" /><path d="M38 70v10M24 82h30" stroke="#8b7a62" strokeWidth="5" strokeLinecap="round" /></> },
-  { days: 30, name: '모래시계', art: <><path d="M26 22h28M26 82h28" stroke="#8b7a62" strokeWidth="6" strokeLinecap="round" /><path d="M30 26c0 18 8 20 8 26s-8 8-8 26h20c0-18-8-20-8-26s8-8 8-26z" fill="#eef1ee" stroke="#b9ae98" strokeWidth="1.5" /><path d="M35 40h10l-5 8zM33 77c2-10 12-10 14 0z" fill="#d8b56a" /></> },
-  { days: 60, name: '액자', art: <><rect x="14" y="30" width="52" height="50" rx="3" fill="#8b6f4e" /><rect x="20" y="36" width="40" height="38" fill="#cfe0e6" /><circle cx="49" cy="47" r="6" fill="#e8c874" /><path d="M20 74l15-22 10 14 6-8 9 16z" fill="#6a8072" /></> },
-  { days: 100, name: '부엉이', art: <><ellipse cx="40" cy="56" rx="22" ry="27" fill="#8b6f5a" /><path d="M20 38l2-18 14 10zM60 38l-2-18-14 10z" fill="#8b6f5a" /><ellipse cx="40" cy="68" rx="13" ry="14" fill="#e0cfb4" /><circle cx="31" cy="46" r="9" fill="#f6eee0" /><circle cx="49" cy="46" r="9" fill="#f6eee0" /><circle cx="31" cy="46" r="3.5" fill="#2b2119" /><circle cx="49" cy="46" r="3.5" fill="#2b2119" /><path d="M37 53h6l-3 6z" fill="#d8a24a" /></> },
+  { days: 1, name: '화분', w: 72, art: <><path d="M40 60C36 46 30 42 22 40M40 60C44 42 52 36 60 32M40 60V30" stroke="#5f7350" strokeWidth="2" fill="none" /><g fill="#71855c"><ellipse cx="22" cy="38" rx="9" ry="5" transform="rotate(20 22 38)" /><ellipse cx="60" cy="31" rx="9" ry="5" transform="rotate(-30 60 31)" /><ellipse cx="40" cy="26" rx="5" ry="9" /></g><g fill="#8a9c74"><ellipse cx="30" cy="48" rx="8" ry="4.5" transform="rotate(30 30 48)" /><ellipse cx="51" cy="44" rx="8" ry="4.5" transform="rotate(-35 51 44)" /></g><path d="M25 60h30l-3 24c0 2-2 3-4 3H32c-2 0-4-1-4-3z" fill="#ece7df" stroke="#cfc8bb" /></> },
+  { days: 3, name: '찻잔', w: 58, art: <><path d="M20 62h34v12c0 8-7 13-17 13s-17-5-17-13z" fill="#ece7df" stroke="#bdb5a6" strokeWidth="1.5" /><path d="M54 66c11-2 11 14-2 13" fill="none" stroke="#bdb5a6" strokeWidth="3" /><path d="M30 54c-5-7 5-9 0-17M43 54c-5-7 5-9 0-17" fill="none" stroke="#b9b6ac" strokeWidth="2" strokeLinecap="round" /></> },
+  { days: 5, name: '화병', w: 74, art: <><path d="M40 44C38 30 30 20 24 12M40 44c2-14 10-22 18-30M40 44V8" stroke="#9a8468" strokeWidth="1.5" fill="none" /><g fill="#d8cbb0"><circle cx="24" cy="12" r="3.5" /><circle cx="58" cy="14" r="3.5" /><circle cx="40" cy="8" r="3.5" /></g><path d="M33 42h14v8c14 4 19 14 18 22-1 9-10 15-25 15s-24-6-25-15c-1-8 4-18 18-22z" fill="#e6e1d8" stroke="#c6bfb1" /><path d="M24 62c3-5 7-7 11-8" stroke="#ffffff" strokeWidth="3" fill="none" strokeLinecap="round" /></> },
+  { days: 7, name: '고양이', w: 88, art: <g stroke="#4a4440" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 66c0-14 12-22 30-22s31 8 31 22c0 11-10 17-31 17S10 77 10 66z" fill="#fffdf8" /><path d="M17 42c-3-9-3-18 0-22 5 1 10 4 13 8 4-1 9-1 13 0 3-4 8-7 13-8 3 4 3 13 0 22 1 14-8 21-19.500 21S16 56 17 42z" fill="#fffdf8" /><path d="M55.500 21c2.500 4 2.500 11 .5 17-5-1-11-5-13-10 3-4 8-6.500 12.500-7z" fill="#d99a63" stroke="none" /><path d="M29 43q3-3.500 6 0M44 43q3-3.500 6 0M37 50q2.500 2.500 5 0" fill="none" /><g fill="#f0b4ab" stroke="none"><ellipse cx="25.500" cy="50" rx="4" ry="2.500" /><ellipse cx="53.500" cy="50" rx="4" ry="2.500" /></g><path d="M70 68c3 10-9 15-24 13-6-1-6-7 0-7 10 1 17-1 17-7" fill="#d99a63" /></g> },
+  { days: 10, name: '조명', w: 108, art: <><ellipse cx="40" cy="40" rx="34" ry="30" fill="#f3dfae" opacity=".32" /><path d="M14 34c0-17 12-26 26-26s26 9 26 26z" fill="#c7c6c1" stroke="#98968f" strokeWidth="1.5" /><path d="M22 26c3-9 9-13 15-14" stroke="#ffffff" strokeWidth="3" fill="none" strokeLinecap="round" /><path d="M16 34h48c-6 6-42 6-48 0z" fill="#f6e3a8" /><path d="M38 38h4v44h-4z" fill="#a9a7a1" /><ellipse cx="40" cy="83" rx="19" ry="4.5" fill="#b5b3ad" stroke="#98968f" /></> },
+  { days: 14, name: '덩굴 화분', w: 104, art: <><path d="M30 38c-12 4-16 16-14 30s-4 14-4 18M50 38c14 2 18 12 16 24M44 40c4 12-2 20 2 32" stroke="#5f7350" strokeWidth="1.5" fill="none" /><g fill="#5f7350"><path d="M16 52c-8-2-10 6-4 9 5 1 7-4 4-9zM16 68c8-1 9 7 3 9-5 0-6-4-3-9zM12 80c-7 0-7 7-2 8 5 0 5-5 2-8zM66 50c8-3 11 5 5 8-5 2-8-3-5-8zM65 62c-7 1-7 8-2 9 5 0 5-5 2-9zM45 58c7 0 8 7 2 9-4 0-5-4-2-9z" /></g><g fill="#7a8c64"><ellipse cx="28" cy="26" rx="11" ry="7" transform="rotate(-20 28 26)" /><ellipse cx="50" cy="22" rx="12" ry="7" transform="rotate(25 50 22)" /><ellipse cx="39" cy="17" rx="7" ry="10" /><ellipse cx="58" cy="34" rx="9" ry="6" transform="rotate(15 58 34)" /><ellipse cx="22" cy="37" rx="9" ry="6" transform="rotate(10 22 37)" /></g><path d="M24 36h32c0 14-6 24-16 24S24 50 24 36z" fill="#ece7df" stroke="#cfc8bb" /><path d="M32 60h16l4 26H28z" fill="#b89a76" /></> },
+  { days: 21, name: '액자', w: 106, art: <><rect x="10" y="14" width="60" height="72" rx="1.5" fill="#f4f1ea" stroke="#8b6f4e" strokeWidth="3" /><rect x="19" y="24" width="42" height="50" fill="#d3d2cc" /><path d="M19 54c6-20 12-24 18-20s4 14 8 22H19z" fill="#4e4d49" /><path d="M19 56h42v18H19z" fill="#9d9c96" /><path d="M38 64c3-6 10-6 13 0z" fill="#3c3b38" /><path d="M22 70h20M46 60h12" stroke="#e8e7e2" strokeWidth="1.5" /></> },
+  { days: 30, name: '지구본', w: 96, art: <><circle cx="40" cy="40" r="25" fill="#c9c3b2" /><path d="M24 30c10-8 17 0 13 9s1 12-7 14c-7-4-11-14-6-23zM50 21c9 4 15 14 11 23-7 3-13-6-8-10s-5-6-3-13z" fill="#8d8a72" /><path d="M15 22a31 31 0 0 0 43 43" fill="none" stroke="#a98d60" strokeWidth="3" strokeLinecap="round" /><path d="M39 70v10" stroke="#a98d60" strokeWidth="5" /><ellipse cx="39" cy="83" rx="20" ry="4.5" fill="#b89a76" /></> },
+  { days: 45, name: '모래시계', w: 64, art: <><path d="M24 26h32M24 84h32" stroke="#b89a76" strokeWidth="6" strokeLinecap="round" /><path d="M29 30c0 18 9 20 9 25s-9 7-9 25h22c0-18-9-20-9-25s9-7 9-25z" fill="#eceee9" stroke="#bdb5a6" strokeWidth="1.5" /><path d="M34 44h12l-6 9zM32 78c2-11 14-11 16 0z" fill="#c9ab78" /></> },
+  { days: 60, name: 'LP 플레이어', w: 134, art: <><path d="M6 46l8-30h52l8 30z" fill="#e9efee" opacity=".45" stroke="#aeb4b2" /><rect x="4" y="56" width="72" height="28" rx="4" fill="#b89a76" /><path d="M4 66h72" stroke="#a48764" /><ellipse cx="34" cy="56" rx="26" ry="10" fill="#2f2e2c" /><ellipse cx="34" cy="56" rx="17" ry="6.5" fill="none" stroke="#56544f" /><ellipse cx="34" cy="56" rx="8" ry="3" fill="#c9795a" /><circle cx="34" cy="56" r="1.2" fill="#f4f1ea" /><path d="M68 50L60 52 46 60" fill="none" stroke="#8f8e8a" strokeWidth="2.5" strokeLinecap="round" /><circle cx="68" cy="50" r="4" fill="#c7c6c1" /><circle cx="14" cy="76" r="3" fill="#ece7df" /><circle cx="24" cy="76" r="3" fill="#ece7df" /><path d="M10 84v3M70 84v3" stroke="#6d5a43" strokeWidth="4" /></> },
 ];
 
 /** 오늘 화면: 오늘의 목표와 최근 7일 */
@@ -30,7 +34,7 @@ export function HabitCard({ habit, running, onTimer }: { habit: Habit; running: 
       <p className="muted small">
         {GOAL_MIN}분 읽거나 {GOAL_PAGES}쪽 읽으면 돼요. 오늘은 {habit.minutes}분, {habit.pages}쪽이에요.
       </p>
-      <ol className="week" aria-label="최근 7일">
+      <ol className="habitweek" aria-label="최근 7일">
         {week.map((d) => {
           const state = habit.done.has(d) ? 'done' : habit.rested.has(d) ? 'rest' : '';
           return (
@@ -50,20 +54,38 @@ export function HabitCard({ habit, running, onTimer }: { habit: Habit; running: 
   );
 }
 
-/** 내 서재: 지금까지 모은 소품 */
-export function Trinkets({ total }: { total: number }) {
+export const trinketWidth = (day: number) => TRINKETS.find((t) => t.days === day)?.w ?? 44;
+
+export function TrinketArt({ day }: { day: number }) {
+  return <svg viewBox="0 0 80 88" aria-hidden="true">{TRINKETS.find((t) => t.days === day)?.art}</svg>;
+}
+
+/** 내 서재: 지금까지 모은 소품. 끌어다 책장에 놓는다 */
+export function Trinkets({ total, placed, held }: { total: number; placed: Record<string, unknown>; held: number | null }) {
   return (
     <section className="trinkets" aria-labelledby="trk-h">
       <h3 id="trk-h">내 소품</h3>
       <p className="muted small">목표를 채운 날이 {total}일이에요. 연속이 끊겨도 소품은 남아요.</p>
+      {total > 0 && <p className="muted small">길게 눌러 ‘읽은 순서’ 책장의 책 사이로 끌어다 놓아 보세요. 다시 여기로 끌면 치워져요.</p>}
       <ul>
         {TRINKETS.map((t) => {
           const open = total >= t.days;
+          const label = <span>{open ? t.name : `${t.days}일`}</span>;
           return (
             <li key={t.days} className={open ? '' : 'locked'}>
-              <svg viewBox="0 0 80 88" aria-hidden="true">{t.art}</svg>
-              <span>{open ? t.name : `${t.days}일`}</span>
-              {!open && <span className="sr-only">에 열려요</span>}
+              {open ? (
+                <button type="button" data-trinket={t.days} aria-pressed={held === t.days} className={placed[t.days] ? 'placed' : ''}>
+                  <TrinketArt day={t.days} />
+                  {label}
+                  {placed[t.days] ? <span className="sr-only">, 책장에 놓음</span> : null}
+                </button>
+              ) : (
+                <>
+                  <TrinketArt day={t.days} />
+                  {label}
+                  <span className="sr-only">에 열려요</span>
+                </>
+              )}
             </li>
           );
         })}
