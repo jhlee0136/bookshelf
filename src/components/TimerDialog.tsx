@@ -4,13 +4,14 @@ import { useEscape } from '../useEscape';
 import { useSwipeDown } from '../swipe';
 import { addDays, isDone, todayStr } from '../lib';
 import type { Reading } from '../types';
-import { PHASE_LABEL, PRESETS, ROUNDS, fmtClock, fmtMin, minutesOn, minutesSince, streakOf, type Timer } from '../timer';
+import { PHASE_LABEL, PRESETS, ROUNDS, fmtClock, fmtMin, minutesOn, minutesSince, type Timer } from '../timer';
 
 interface Props {
   timer: Timer;
   items: Reading[];
   onPage: (id: string, page: number) => void; // 읽은 쪽 기록
   onClose: () => void;
+  streak: number; // 목표를 이어서 채운 날
 }
 
 const R = 52;
@@ -27,25 +28,7 @@ export function TimerChip({ timer, onOpen }: { timer: Timer; onOpen: () => void 
   );
 }
 
-/** 오늘 화면의 타이머 카드 */
-export function TimerCard({ timer, onOpen }: { timer: Timer; onOpen: () => void }) {
-  const today = minutesOn(timer.log, todayStr());
-  const streak = streakOf(timer.log);
-  return (
-    <section className="timercard" aria-label="독서 타이머">
-      <div>
-        <h3>독서 타이머</h3>
-        <p className="muted small">
-          {today > 0 ? `오늘 ${fmtMin(today)} 읽었어요.` : '25분 집중하고 5분 쉬는 방식으로 읽어 보세요.'}
-          {streak > 1 ? ` ${streak}일째 이어 읽는 중이에요.` : ''}
-        </p>
-      </div>
-      <button type="button" className="ghost" onClick={onOpen}>{timer.st.running ? '타이머 보기' : '타이머 열기'}</button>
-    </section>
-  );
-}
-
-export default function TimerDialog({ timer, items, onPage, onClose }: Props) {
+export default function TimerDialog({ timer, items, onPage, onClose, streak }: Props) {
   useBack(true, onClose);
   useEscape(onClose);
   const sheet = useSwipeDown(onClose); // 휴대폰에서는 아래로 끌어내려 닫는다
@@ -70,7 +53,6 @@ export default function TimerDialog({ timer, items, onPage, onClose }: Props) {
 
   const today = minutesOn(timer.log, todayStr());
   const week = minutesSince(timer.log, addDays(todayStr(), -6));
-  const streak = streakOf(timer.log);
   const done = Math.min(st.round, ROUNDS);
   const shown = Math.max(0, Math.min(1, remaining / total));
   const fin = finished && finished.kind === 'focus' ? finished : null;
