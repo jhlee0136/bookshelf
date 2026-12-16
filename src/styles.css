@@ -1616,3 +1616,10 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
   .dialog.timerbox .ring { width: 72%; max-width: 280px; }
   .dialog.timerbox .ringtime { font-size: 58px; }
 }
+
+/* 휴대폰에서는 '도서관에서 찾기'도 화면 전체를 쓴다. 뒤로가기나 아래로 끌어서 닫는다 */
+@media (max-width: 700px) {
+  .overlay.libov { padding: 0; overflow: hidden; place-items: stretch; }
+  .dialog.libfind { width: 100%; height: 100vh; height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; overscroll-behavior: contain; padding-top: calc(var(--space-lg) + env(safe-area-inset-top)); }
+  .dialog.libfind > .actions { margin-top: auto; }
+}

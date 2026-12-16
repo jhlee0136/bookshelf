@@ -1,4 +1,5 @@
 import { useBack } from '../back';
+import { useEscape } from '../useEscape';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Reading } from '../types';
 import { KDC_CLASSES, isDone, todayStr, uid } from '../lib';
@@ -84,6 +85,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
   const closeRef = useRef(close);
   closeRef.current = close;
   useBack(true, close);
+  useEscape(() => closeRef.current()); // 위에 다른 창(도서관 찾기 등)이 있으면 그 창이 먼저 닫힌다
 
   // 바꾼 내용은 바로바로 저장되지만, 저장했다는 것이 보이도록 '저장' 버튼을 둔다: 누르면 알려 주고 책을 덮는다
   const [saved, setSaved] = useState(false);
@@ -102,13 +104,10 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
     const t1 = setTimeout(() => setStage('cover'), 40);
     const t2 = setTimeout(() => setArrived(true), 1040); // .book 이 움직이는 시간(1초)이 끝난 때
     const t3 = setTimeout(() => setCoverReady(true), 4000); // 그림이 너무 늦으면 더 기다리지 않는다
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
-    window.addEventListener('keydown', esc);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
-      window.removeEventListener('keydown', esc);
     };
   }, []);
 
