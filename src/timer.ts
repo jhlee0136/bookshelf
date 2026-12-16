@@ -1,7 +1,7 @@
 // 독서 타이머(뽀모도로): 집중 → 짧은 휴식을 되풀이하고, 4번 집중하면 긴 휴식.
 // 시계는 '끝나는 시각'으로 계산해서, 화면을 꺼 두거나 창을 닫아 두어도 시간이 어긋나지 않는다.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { todayStr, uid } from './lib';
+import { addDays, todayStr, uid } from './lib';
 import { supabase } from './supabase';
 
 export type Phase = 'focus' | 'short' | 'long';
@@ -64,6 +64,19 @@ export const minutesOn = (log: Session[], date: string) => log.filter((s) => s.d
 
 export function minutesSince(log: Session[], from: string) {
   return log.filter((s) => s.date >= from).reduce((a, s) => a + s.min, 0);
+}
+
+/** 오늘까지 이어서 읽은 날 수. 오늘 아직 안 읽었으면 어제까지 센다 */
+export function streakOf(log: Session[]) {
+  const days = new Set(log.filter((s) => s.min > 0).map((s) => s.date));
+  let day = todayStr();
+  if (!days.has(day)) day = addDays(day, -1);
+  let n = 0;
+  while (days.has(day)) {
+    n++;
+    day = addDays(day, -1);
+  }
+  return n;
 }
 
 export const fmtClock = (ms: number) => {

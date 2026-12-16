@@ -36,10 +36,7 @@ import SameBook from './components/SameBook';
 import LibraryFinder from './components/LibraryFinder';
 import Recommend from './components/Recommend';
 import AuthorBooks from './components/AuthorBooks';
-import TimerDialog, { TimerChip } from './components/TimerDialog';
-import { HabitCard } from './components/Habit';
-import TrinketShelf from './components/TrinketShelf';
-import { habitOf, usePages } from './habit';
+import TimerDialog, { TimerCard, TimerChip } from './components/TimerDialog';
 import { minutesFor, useTimer } from './timer';
 import RecommendTab from './components/RecommendTab';
 import Clubs from './components/Clubs';
@@ -82,13 +79,6 @@ function Main({ me }: { me: Me | null }) {
   const [rec, setRec] = useState<{ isbn: string; title: string } | null>(null);
   const [authorOf, setAuthorOf] = useState<{ author: string; isbn: string } | null>(null);
   const timer = useTimer(me?.id ?? null);
-  const pageLog = usePages(me?.id ?? null);
-  const habit = habitOf(timer.log, pageLog.pages);
-  // 읽은 쪽이 바뀌면 오늘 늘어난 만큼을 따로 적어 둔다 (오늘의 목표에 씀)
-  const saveReading: typeof update = (id, patch) => {
-    if ('currentPage' in patch) pageLog.record(id, items.find((r) => r.id === id)?.currentPage, patch.currentPage);
-    return update(id, patch);
-  };
   const [timerOpen, setTimerOpen] = useState(false);
   const [viewingPerson, setViewingPerson] = useState<Owner | null>(null);
   const [adding, setAdding] = useState<{ start?: string; end?: string; wish?: boolean } | null>(null);
@@ -287,7 +277,7 @@ function Main({ me }: { me: Me | null }) {
           />
         )}
         {/* 설치 안내는 오늘의 문장보다 아래에 */}
-        {tab === 'today' && !loading && items.length > 0 && <HabitCard habit={habit} running={timer.st.running} onTimer={() => setTimerOpen(true)} />}
+        {tab === 'today' && !loading && items.length > 0 && <TimerCard timer={timer} onOpen={() => setTimerOpen(true)} />}
         {tab === 'today' && !loading && <InstallHint />}
         {tab === 'shelf' && !loading && (
           <>
@@ -300,7 +290,7 @@ function Main({ me }: { me: Me | null }) {
                 {(searchButton) => (
                   <>
                     <Summary items={items} onOpen={openMine} uid={me?.id ?? null} searchButton={searchButton} />
-                    <TrinketShelf items={items} total={habit.total} who={me?.id ?? null} onOpen={openMine} onAdd={() => setAdding({})} />
+                    <Shelf items={items} onOpen={openMine} onAdd={() => setAdding({})} />
                   </>
                 )}
               </ShelfSearch>
@@ -383,7 +373,7 @@ function Main({ me }: { me: Me | null }) {
           minutes={open.mine ? minutesFor(timer.log, opened.id) : undefined}
           readCount={open.mine ? items.filter((x) => x.isbn === opened.isbn && !opened.isbn.startsWith('manual-')).length : undefined}
           onClose={() => setOpen(null)}
-          onUpdate={(patch) => open.mine && saveReading(opened.id, patch)}
+          onUpdate={(patch) => open.mine && update(opened.id, patch)}
           onDelete={() => {
             if (!open.mine) return;
             remove(opened.id);
@@ -483,7 +473,7 @@ function Main({ me }: { me: Me | null }) {
           }}
         />
       )}
-      {timerOpen && <TimerDialog timer={timer} items={items} streak={habit.streak} onPage={(id, page) => saveReading(id, { currentPage: page })} onClose={() => setTimerOpen(false)} />}
+      {timerOpen && <TimerDialog timer={timer} items={items} onPage={(id, page) => update(id, { currentPage: page })} onClose={() => setTimerOpen(false)} />}
       {!timerOpen && <TimerChip timer={timer} onOpen={() => setTimerOpen(true)} />}
       <ConfirmHost />
     </div>
