@@ -171,7 +171,7 @@ function Main({ me }: { me: Me | null }) {
 
   // 다른 탭에서 뒤로가기를 누르면 첫 화면(오늘)으로
   useBack(tab !== 'today', () => go('today'), true);
-  // 내 것(책장·달력·결산·읽고 싶은 책)은 '내 서재', 사람들과 함께 쓰는 것(추천·함께 읽기)은 '공용 서재'에 둔다
+  // 내 것(책장·달력·결산·읽고 싶은 책)은 '내 서재', 사람들과 함께 쓰는 것(함께 읽기·추천)은 '공용 서재'에 둔다
   const inShelf = tab === 'shelf' || tab === 'calendar' || tab === 'wrapped';
   const inNext = tab === 'recommend' || tab === 'clubs';
   const subButton = (label: string, on: boolean, open: () => void) => (
@@ -213,7 +213,7 @@ function Main({ me }: { me: Me | null }) {
             <span>책 등록</span>
           </button>
           {social && tabButton('explore', '둘러보기')}
-          {social && tabButton('next', '공용 서재', inNext, () => go('recommend'))}
+          {social && tabButton('next', '공용 서재', inNext, () => go('clubs'))}
         </nav>
         <button className="primary addbtn" onClick={() => setAdding({})}>+ 책 등록</button>
         {me && (
@@ -253,8 +253,8 @@ function Main({ me }: { me: Me | null }) {
         )}
         {inNext && (
           <nav className="sections subnav" aria-label="공용 서재">
-            {subButton('추천', tab === 'recommend', () => go('recommend'))}
             {subButton('함께 읽기', tab === 'clubs', () => go('clubs'))}
+            {subButton('추천', tab === 'recommend', () => go('recommend'))}
           </nav>
         )}
         {inNext && <p className="tabnote">{tab === 'clubs' ? '같은 책을 함께 읽는 모임을 만들거나 참여해요.' : '도서관 대출 기록으로 다음에 읽을 책을 찾아요.'}</p>}
