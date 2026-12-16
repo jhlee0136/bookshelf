@@ -69,7 +69,7 @@
 [data-theme='night'] .pkind.feeling { background: var(--k-e08a6c26); color: var(--k-eeab94); }
 [data-theme='night'] .headwrap.on, [data-theme='night'] .noti.new, [data-theme='night'] .mynote,
 [data-theme='night'] .vote[aria-pressed='true'], [data-theme='night'] .hits button:hover { background-color: var(--k-dcb76c1c); }
-[data-theme='night'] .lpage mark, [data-theme='night'] .tcard mark { background: linear-gradient(transparent 62%, var(--k-e9c06a55) 62%, var(--k-e9c06a55) 92%, transparent 92%); }
+[data-theme='night'] .lpage mark, [data-theme='night'] .tcard mark, [data-theme='night'] .bookrow mark { background: linear-gradient(transparent 62%, var(--k-e9c06a55) 62%, var(--k-e9c06a55) 92%, transparent 92%); }
 [data-theme='night'] .lfeatures > div { border-bottom-color: var(--k-46535a); }
 [data-theme='night'] .lpage, [data-theme='night'] .tcard { box-shadow: 0 -1px 0 rgba(var(--lamp), .25), 0 22px 34px -24px var(--k-000a); }
 

@@ -11,9 +11,16 @@ interface Props {
 // 띄어쓰기와 대소문자는 무시하고 찾는다
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
 
+/** 찾을 때처럼 띄어쓰기와 대소문자를 무시하는 식. 괄호로 묶어 split 하면 찾은 곳이 홀수 자리에 온다 */
+const matcher = (q: string) =>
+  new RegExp(`(${[...q.replace(/\s+/g, '')].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*')})`, 'i');
+
+/** 찾은 말을 표시한다 */
+const mark = (text: string, q: string) => text.split(matcher(q)).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
+
 /** 찾는 말이 들어 있는 곳을 앞뒤 글자와 함께 잘라 준다 */
 function snippet(text: string, q: string) {
-  const at = text.toLowerCase().indexOf(q.trim().toLowerCase());
+  const at = text.search(matcher(q));
   const from = Math.max(0, at - 20);
   return (from > 0 ? '…' : '') + text.slice(from, from + 70) + (text.length > from + 70 ? '…' : '');
 }
@@ -81,9 +88,9 @@ export default function ShelfSearch({ items, onOpen, children }: Props) {
                   {r.cover ? <img src={r.cover} alt="" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = 'none')} /> : <span className="nthumb-t">{r.title}</span>}
                 </span>
                 <span className="ninfo">
-                  <strong>{r.title}</strong>
-                  <span>{r.author}</span>
-                  {text && <em>{where}: {text}</em>}
+                  <strong>{mark(r.title, q)}</strong>
+                  <span>{mark(r.author, q)}</span>
+                  {text && <em>{where}: {mark(text, q)}</em>}
                 </span>
               </button>
             </li>
