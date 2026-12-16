@@ -1119,8 +1119,8 @@ input[type="date"] { width: 100%; max-width: 100%; min-width: 0; box-sizing: bor
 /* 내 책장에서 찾기 */
 .shelfsearch { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
 .shelfsearch input { flex: 1; min-width: 0; min-height: var(--tap); font-size: 16px; }
-.booklist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
-.bookrow { width: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: var(--space-sm); border: 1px solid var(--line); border-radius: var(--ctl); background: var(--paper); }
+.booklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+.bookrow { width: 100%; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: var(--space-sm); border: 1px solid var(--line); border-radius: var(--ctl); background: var(--paper); }
 .bookrow .nthumb { flex: none; width: 44px; height: 62px; overflow: hidden; border-radius: 2px; }
 .bookrow .nthumb img { width: 100%; height: 100%; object-fit: cover; }
 .bookrow .ninfo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }

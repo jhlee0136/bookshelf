@@ -33,13 +33,6 @@ const labelFont = (k: number) => `600 ${Math.max(22, 10 * k)}px ${SERIF}`;
 
 function layout(ctx: CanvasRenderingContext2D, groups: ShelfGroup[], k: number) {
   ctx.font = labelFont(k);
-  // 묶음이 하나뿐이면 줄마다 비슷한 너비가 되게 나눈다 (마지막 줄에 한두 권만 남지 않게)
-  let limit = ROOM;
-  if (groups.length === 1) {
-    const widths = groups[0].books.map((b) => (spineStyle(b).width + GAP) * k);
-    const total = widths.reduce((a, b) => a + b, 0);
-    limit = Math.min(ROOM, total / Math.ceil(total / ROOM) + Math.max(...widths));
-  }
   const lines: Line[] = [[]];
   let used = 0;
   for (const g of groups) {
@@ -50,7 +43,7 @@ function layout(ctx: CanvasRenderingContext2D, groups: ShelfGroup[], k: number) 
       let line = lines[lines.length - 1];
       const lead = part ? GAP * k : line.length ? 14 * k : 0; // 분류 사이는 조금 띄운다
       const need = part ? Math.max(part.width + lead + w, name) - Math.max(part.width, name) : lead + Math.max(w, name);
-      if (line.length && used + need > limit) {
+      if (line.length && used + need > ROOM) {
         lines.push((line = []));
         used = 0;
         part = null;
@@ -202,6 +195,15 @@ export async function drawShelfCard(title: string, stats: string, groups: ShelfG
   while (total() > room && k > 0.8) {
     k -= 0.05;
     lines = layout(ctx, groups, k);
+  }
+  // 조금만 줄여서 한 줄에 다 꽂히면 두 줄로 나누지 않는다
+  if (groups.length === 1 && lines.length > 1) {
+    const list = groups[0].books;
+    const one = (ROOM - 1) / list.reduce((n, b, i) => n + spineStyle(b).width + (i ? GAP : 0), 0);
+    if (one >= k * 0.75) {
+      k = one;
+      lines = layout(ctx, groups, k);
+    }
   }
   // 가장 작게 해도 넘치면 뒤의 선반을 빼고 권수를 적는다
   let left = 0;
