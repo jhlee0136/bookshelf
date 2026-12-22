@@ -3,6 +3,7 @@ import type { Reading } from '../types';
 import { KDC_CLASSES, isDone, spineStyle, yearLabel, yearOf } from '../lib';
 import Decor from './Decor';
 import ShareShelf from './ShareShelf';
+import { useCoverTints } from '../tint';
 
 interface Props {
   items: Reading[];
@@ -121,6 +122,7 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
 }
 
 export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
+  useCoverTints(items.map((r) => r.cover)); // 표지 색으로 책등을 칠한다
   const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) === 'kdc' ? 'kdc' : 'time'));
   const setMode = (m: Mode) => {
     setModeState(m);

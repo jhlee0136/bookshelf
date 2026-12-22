@@ -1,4 +1,5 @@
 import type { Reading } from './types';
+import { inkOn, tintOf } from './tint';
 
 // ---------- 날짜 ----------
 export const todayStr = () => toStr(new Date());
@@ -104,9 +105,11 @@ function hash(s: string) {
 export function spineStyle(r: Reading) {
   const h = hash(r.isbn || r.title);
   const pages = r.pages ?? 250;
+  // 표지에서 뽑은 색이 있으면 그 색으로, 아직 없으면 이름으로 정한 색으로
+  const tint = tintOf(r.cover);
   return {
-    color: SPINE_COLORS[h % SPINE_COLORS.length][0],
-    ink: SPINE_COLORS[h % SPINE_COLORS.length][1],
+    color: tint ?? SPINE_COLORS[h % SPINE_COLORS.length][0],
+    ink: tint ? inkOn(tint) : SPINE_COLORS[h % SPINE_COLORS.length][1],
     variant: (h >> 4) % 4,
     width: Math.max(34, Math.min(64, Math.round(pages / 9))),
     height: 170 + (h % 5) * 12,

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Reading } from '../types';
 import { addDays, diffDays, spineStyle, toStr, todayStr } from '../lib';
+import { useCoverTints } from '../tint';
 import { fmtMin, fmtShort, type Session } from '../timer';
 
 interface Props {
@@ -22,6 +23,7 @@ interface Bar {
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
 export default function Calendar({ items, sessions, onOpen, onRegister }: Props) {
+  useCoverTints(items.map((r) => r.cover));
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1, 12);
