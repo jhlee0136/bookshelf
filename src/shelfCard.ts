@@ -111,22 +111,48 @@ function spine(ctx: CanvasRenderingContext2D, r: Reading, x: number, floor: numb
   sheen.addColorStop(0.3, '#ffffff00');
   sheen.addColorStop(1, '#0000001f');
   fill(sheen, x, y, w, h);
+  // 표지의 보조 색이 책등 아래쪽에 은은하게 번진다
+  if (s.accented) {
+    const fade = ctx.createLinearGradient(0, y + h * 0.58, 0, floor);
+    fade.addColorStop(0, s.accent + '00');
+    fade.addColorStop(1, s.accent + '57');
+    fill(fade, x, y + h * 0.58, w, h * 0.42);
+  }
 
-  ctx.globalAlpha = 0.3;
+  const a = s.accented ? 0.9 : 0.35;
+  const deco = s.accent;
+  ctx.globalAlpha = a * (s.variant === 1 ? 0.7 : s.variant === 4 ? 0.8 : s.variant === 5 ? 0.85 : s.variant === 0 ? 1 : 0.9);
   if (s.variant === 1) {
-    fill(s.ink, x, y + 15 * k, w, 7 * k);
-    fill(s.ink, x, floor - 41 * k, w, 3 * k);
+    fill(deco, x, y + 15 * k, w, 7 * k);
+    fill(deco, x, floor - 41 * k, w, 3 * k);
   } else if (s.variant === 2) {
+    ctx.globalAlpha = 0.3;
     for (let sy = y + 4 * k; sy < floor; sy += 9 * k) fill('#ffffff', x, sy, w, 2 * k);
   } else if (s.variant === 3) {
-    ctx.strokeStyle = s.ink;
+    ctx.strokeStyle = deco;
     ctx.lineWidth = k;
     ctx.beginPath();
     ctx.arc(x + w / 2, y + 15.5 * k, 5.5 * k, 0, Math.PI * 2);
     ctx.stroke();
+  } else if (s.variant === 4) {
+    fill(deco, x, y + 14 * k, w, 3 * k);
+    fill(deco, x, y + 21 * k, w, 3 * k);
+  } else if (s.variant === 5) {
+    fill(deco, x, y, w, 7 * k);
+    fill(deco, x + w * 0.2, floor - 8 * k, w * 0.6, k);
+  } else if (s.variant === 6) {
+    for (const dy of [12, 16, 20]) fill(deco, x + w * 0.2, y + dy * k, w * 0.6, k);
+    fill(deco, x + w * 0.2, floor - 8 * k, w * 0.6, k);
+  } else if (s.variant === 7) {
+    ctx.fillStyle = deco;
+    ctx.beginPath();
+    const cx = x + w / 2, cy = y + 15 * k, d = 5.6 * k;
+    ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy); ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy);
+    ctx.fill();
+    fill(deco, x + w * 0.2, floor - 8 * k, w * 0.6, k);
   } else {
-    fill(s.ink, x + w * 0.2, y + 9 * k, w * 0.6, k);
-    fill(s.ink, x + w * 0.2, floor - 8 * k, w * 0.6, k);
+    fill(deco, x + w * 0.2, y + 9 * k, w * 0.6, k);
+    fill(deco, x + w * 0.2, floor - 8 * k, w * 0.6, k);
   }
   ctx.globalAlpha = 1;
 
@@ -151,7 +177,7 @@ function spine(ctx: CanvasRenderingContext2D, r: Reading, x: number, floor: numb
   vertical(ctx, author, x + w / 2, bottom - authorRoom, 9 * k, authorRoom);
   ctx.globalAlpha = 1;
 
-  const top = y + (s.variant === 1 || s.variant === 3 ? 26 : 18) * k;
+  const top = y + ([1, 3, 4, 6, 7].includes(s.variant) ? 26 : 18) * k;
   const room = bottom - authorRoom - 6 * k - top;
   // 긴 제목은 글자를 조금 줄여서 덜 잘리게 한다
   let size = 13 * k;

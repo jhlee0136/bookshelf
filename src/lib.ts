@@ -1,5 +1,5 @@
 import type { Reading } from './types';
-import { inkOn, tintOf } from './tint';
+import { accentOf, inkOn, tintOf } from './tint';
 
 // ---------- 날짜 ----------
 export const todayStr = () => toStr(new Date());
@@ -107,10 +107,15 @@ export function spineStyle(r: Reading) {
   const pages = r.pages ?? 250;
   // 표지에서 뽑은 색이 있으면 그 색으로, 아직 없으면 이름으로 정한 색으로
   const tint = tintOf(r.cover);
+  const ink = tint ? inkOn(tint) : SPINE_COLORS[h % SPINE_COLORS.length][1];
+  const accent = tint ? accentOf(r.cover) : undefined;
   return {
     color: tint ?? SPINE_COLORS[h % SPINE_COLORS.length][0],
-    ink: tint ? inkOn(tint) : SPINE_COLORS[h % SPINE_COLORS.length][1],
-    variant: (h >> 4) % 4,
+    ink,
+    // 장식에 쓰는 색 (표지의 보조 색, 아직 없으면 글자색을 옅게)
+    accent: accent ?? ink,
+    accented: !!accent,
+    variant: (h >> 4) % 8,
     width: Math.max(34, Math.min(64, Math.round(pages / 9))),
     height: 170 + (h % 5) * 12,
   };

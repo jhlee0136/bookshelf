@@ -3,7 +3,7 @@
 // 이미지는 저장하지 않고 색(#rrggbb)만 이 기기에 기억한다. 못 읽은 책은 이름으로 정한 색을 그대로 쓴다.
 import { useEffect, useSyncExternalStore } from 'react';
 
-const KEY = 'readlog.tint.v1';
+const KEY = 'readlog.tint.v2'; // 대표 색,보조 색
 const COVER_API = import.meta.env.VITE_SUPABASE_URL ? `${String(import.meta.env.VITE_SUPABASE_URL).replace(/\/$/, '')}/functions/v1/cover` : '';
 
 const mem = new Map<string, string>();
@@ -19,7 +19,9 @@ const queue: string[] = [];
 let running = 0;
 
 /** 책등에 쓸 표지 색 (아직 못 뽑았으면 undefined) */
-export const tintOf = (cover?: string) => (cover ? mem.get(cover) : undefined);
+export const tintOf = (cover?: string) => (cover ? mem.get(cover)?.split(',')[0] : undefined);
+/** 책등 띠와 장식에 쓸 보조 색 */
+export const accentOf = (cover?: string) => (cover ? mem.get(cover)?.split(',')[1] : undefined);
 
 /** 배경색 위에서 읽히는 글자색 */
 export function inkOn(hex: string) {
@@ -45,8 +47,8 @@ function fromHsl(h: number, s: number, l: number): [number, number, number] {
   return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
 }
 
-/** 픽셀들에서 대표 색을 고른다. 채도가 있고 너무 밝거나 어둡지 않은 색에 힘을 실어, 하얀 여백이나 검은 띠에 끌려가지 않게 한다 */
-export function dominant(px: Uint8ClampedArray | number[]) {
+/** 픽셀들에서 대표 색과 보조 색을 고른다. 채도가 있고 너무 밝거나 어둡지 않은 색에 힘을 실어, 하얀 여백이나 검은 띠에 끌려가지 않게 한다 */
+export function palette(px: Uint8ClampedArray | number[]) {
   const bins = new Map<number, { w: number; r: number; g: number; b: number }>();
   for (let i = 0; i < px.length; i += 4) {
     if (px[i + 3] < 200) continue;
@@ -62,13 +64,30 @@ export function dominant(px: Uint8ClampedArray | number[]) {
   let best: { w: number; r: number; g: number; b: number } | null = null;
   for (const bin of bins.values()) if (!best || bin.w > best.w) best = bin;
   if (!best) return null;
-  let [h, s, l] = toHsl(best.r / best.w, best.g / best.w, best.b / best.w);
+  const main = toHsl(best.r / best.w, best.g / best.w, best.b / best.w);
+  // 보조 색: 대표 색과 충분히 달라 보이면서 표지에 어느 정도 있는 색
+  let second: [number, number, number] | null = null;
+  let top = 0;
+  for (const bin of bins.values()) {
+    if (bin === best || bin.w < best.w * 0.1) continue;
+    const c = toHsl(bin.r / bin.w, bin.g / bin.w, bin.b / bin.w);
+    const dh = Math.min(Math.abs(c[0] - main[0]), 360 - Math.abs(c[0] - main[0])) / 180;
+    const dist = dh * Math.min(c[1], main[1]) * 2 + Math.abs(c[2] - main[2]) * 1.5;
+    if (dist < 0.25) continue;
+    const score = bin.w * dist;
+    if (score > top) { top = score; second = c; }
+  }
   // 책장의 차분한 색감에 맞춘다 (너무 쨍하거나 너무 밝고 어두운 책등은 눌러 준다)
-  s = Math.min(s, 0.55);
-  l = Math.min(0.78, Math.max(0.28, l));
-  const [r, g, b] = fromHsl(h, s, l);
-  return `#${hex2(r)}${hex2(g)}${hex2(b)}`;
+  const calm = ([h, s, l]: [number, number, number], lo: number, hi: number): [number, number, number] => [h, Math.min(s, 0.55), Math.min(hi, Math.max(lo, l))];
+  const m = calm(main, 0.28, 0.78);
+  // 뽑을 만한 두 번째 색이 없는 표지(단색)는 같은 색의 밝은 쪽이나 어두운 쪽으로 만든다
+  const a = second ? calm(second, 0.2, 0.86) : ([m[0], m[1], m[2] > 0.5 ? m[2] - 0.26 : m[2] + 0.3] as [number, number, number]);
+  const hex = (c: [number, number, number]) => '#' + fromHsl(...c).map(hex2).join('');
+  return `${hex(m)},${hex(a)}`;
 }
+
+/** 대표 색만 필요할 때 */
+export const dominant = (px: Uint8ClampedArray | number[]) => palette(px)?.split(',')[0] ?? null;
 
 /** 이 주소를 브라우저가 읽을 수 있는 길로 바꾼다. 읽을 길이 없으면 null */
 function readable(cover: string) {
@@ -100,7 +119,7 @@ async function extract(cover: string) {
   canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(img, 0, 0, w, h);
-  const color = dominant(ctx.getImageData(0, 0, w, h).data);
+  const color = palette(ctx.getImageData(0, 0, w, h).data);
   if (!color) throw new Error('blank');
   return color;
 }
