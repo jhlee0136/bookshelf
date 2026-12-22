@@ -85,7 +85,7 @@ textarea { resize: vertical; }
   box-shadow: inset -3px 0 5px var(--k-00000014), inset 2px 0 2px var(--k-ffffff30), 0 0 0 .5px var(--k-00000012);
   transition: transform .25s cubic-bezier(.3, .7, .2, 1), box-shadow .25s;
 }
-.spine::before, .spine::after { content: ''; position: absolute; left: 20%; right: 20%; height: 1px; background: var(--accent, currentColor); opacity: var(--ao, .35); }
+.spine::before, .spine::after { content: ''; position: absolute; left: 20%; right: 20%; height: 2px; background: var(--accent, currentColor); opacity: var(--ao, .35); }
 .spine::before { top: 9px; }
 .spine::after { bottom: 7px; }
 @media (hover: hover) { .spine:hover { transform: translateY(-12px); box-shadow: inset -3px 0 5px var(--k-00000014), 0 10px 14px -8px var(--k-00000040); } }
@@ -247,21 +247,21 @@ select { font: inherit; width: 100%; border: 1px solid var(--line); border-radiu
 .decor svg { width: 100%; display: block; }
 
 /* 책등 무늬 */
-.spine { --fade: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--accent, transparent) calc(var(--ag, 0) * 1%), transparent)); background-image: var(--fade), linear-gradient(90deg, var(--k-ffffff1f), transparent 30%, var(--k-0000001a) 100%); }
-.spine[data-v='1']::before { top: 15px; left: 0; right: 0; height: 7px; opacity: calc(var(--ao, .35) * .7); }
-.spine[data-v='1']::after { bottom: 38px; left: 0; right: 0; height: 3px; opacity: calc(var(--ao, .35) * .7); }
+.spine { --fade: linear-gradient(180deg, transparent 42%, color-mix(in srgb, var(--accent, transparent) calc(var(--ag, 0) * 1%), transparent)); background-image: var(--fade), linear-gradient(90deg, var(--k-ffffff1f), transparent 30%, var(--k-0000001a) 100%); }
+.spine[data-v='1']::before { top: 15px; left: 0; right: 0; height: 8px; opacity: calc(var(--ao, .35) * .85); }
+.spine[data-v='1']::after { bottom: 38px; left: 0; right: 0; height: 4px; opacity: calc(var(--ao, .35) * .85); }
 .spine[data-v='2'] { background-image: var(--fade), repeating-linear-gradient(0deg, var(--k-ffffff22) 0 2px, transparent 2px 9px), linear-gradient(90deg, var(--k-ffffff1f), transparent 30%, var(--k-0000001a)); }
-.spine[data-v='3']::before { top: 10px; left: 50%; right: auto; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: none; border: 1px solid var(--accent, currentColor); opacity: calc(var(--ao, .35) * .9); }
+.spine[data-v='3']::before { top: 10px; left: 50%; right: auto; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: none; border: 2px solid var(--accent, currentColor); opacity: var(--ao, .35); }
 /* 띠 두 줄 */
-.spine[data-v='4']::before { top: 14px; left: 0; right: 0; height: 3px; opacity: calc(var(--ao, .35) * .8); }
-.spine[data-v='4']::after { top: 21px; bottom: auto; left: 0; right: 0; height: 3px; opacity: calc(var(--ao, .35) * .8); }
+.spine[data-v='4']::before { top: 14px; left: 0; right: 0; height: 4px; opacity: var(--ao, .35); }
+.spine[data-v='4']::after { top: 22px; bottom: auto; left: 0; right: 0; height: 4px; opacity: var(--ao, .35); }
 /* 윗머리 띠 */
-.spine[data-v='5']::before { top: 0; left: 0; right: 0; height: 7px; opacity: calc(var(--ao, .35) * .85); }
+.spine[data-v='5']::before { top: 0; left: 0; right: 0; height: 9px; opacity: var(--ao, .35); }
 /* 가는 선 셋 */
-.spine[data-v='6']::before { top: 12px; height: 1px; box-shadow: 0 4px 0 var(--accent, currentColor), 0 8px 0 var(--accent, currentColor); opacity: calc(var(--ao, .35) * .9); }
+.spine[data-v='6']::before { top: 12px; height: 2px; box-shadow: 0 5px 0 var(--accent, currentColor), 0 10px 0 var(--accent, currentColor); opacity: var(--ao, .35); }
 /* 마름모 표 */
-.spine[data-v='7']::before { top: 11px; left: 50%; right: auto; width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg); opacity: calc(var(--ao, .35) * .9); }
-.spine[data-v='1'], .spine[data-v='3'], .spine[data-v='4'], .spine[data-v='6'], .spine[data-v='7'] { padding-top: 26px; }
+.spine[data-v='7']::before { top: 11px; left: 50%; right: auto; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); opacity: var(--ao, .35); }
+.spine[data-v='1'], .spine[data-v='3'], .spine[data-v='4'], .spine[data-v='6'], .spine[data-v='7'] { padding-top: 28px; }
 .sticker {
   margin-top: var(--space-xs); padding: var(--space-3xs) 0; width: 74%; text-align: center; font-size: 9px; letter-spacing: 0; font-weight: 600;
   background: var(--color-paper-2); color: var(--color-ink); border-radius: 1px; box-shadow: 0 0 0 .5px var(--k-0002);

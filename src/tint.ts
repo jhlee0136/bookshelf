@@ -78,10 +78,10 @@ export function palette(px: Uint8ClampedArray | number[]) {
     if (score > top) { top = score; second = c; }
   }
   // 책장의 차분한 색감에 맞춘다 (너무 쨍하거나 너무 밝고 어두운 책등은 눌러 준다)
-  const calm = ([h, s, l]: [number, number, number], lo: number, hi: number): [number, number, number] => [h, Math.min(s, 0.55), Math.min(hi, Math.max(lo, l))];
+  const calm = ([h, s, l]: [number, number, number], lo: number, hi: number, sat = 0.55): [number, number, number] => [h, Math.min(s, sat), Math.min(hi, Math.max(lo, l))];
   const m = calm(main, 0.28, 0.78);
   // 뽑을 만한 두 번째 색이 없는 표지(단색)는 같은 색의 밝은 쪽이나 어두운 쪽으로 만든다
-  const a = second ? calm(second, 0.2, 0.86) : ([m[0], m[1], m[2] > 0.5 ? m[2] - 0.26 : m[2] + 0.3] as [number, number, number]);
+  const a = second ? calm(second, 0.25, 0.82, 0.72) : ([m[0], m[1], m[2] > 0.5 ? m[2] - 0.26 : m[2] + 0.3] as [number, number, number]);
   const hex = (c: [number, number, number]) => '#' + fromHsl(...c).map(hex2).join('');
   return `${hex(m)},${hex(a)}`;
 }

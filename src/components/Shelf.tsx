@@ -102,7 +102,7 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
                   <button
                     className={`spine ${isDone(r) ? '' : 'reading'}`}
                     data-v={s.variant}
-                    style={{ backgroundColor: s.color, color: s.ink, width: s.width, height: s.height, '--accent': s.accent, '--ao': s.accented ? 0.9 : 0.35, '--ag': s.accented ? 34 : 0 } as CSSProperties}
+                    style={{ backgroundColor: s.color, color: s.ink, width: s.width, height: s.height, '--accent': s.accent, '--ao': s.accented ? 1 : 0.35, '--ag': s.accented ? 62 : 0 } as CSSProperties}
                     onClick={() => onOpen(r.id)}
                     title={`${r.title} — ${r.author}`}
                   >
