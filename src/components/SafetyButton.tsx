@@ -61,7 +61,7 @@ export default function SafetyButton({ who, myId, type, target, className = 'lin
       <button type="button" className={className} onClick={() => setStep('menu')} aria-haspopup="dialog">신고·차단</button>
       {step && (
         <div className="overlay" onClick={close}>
-          <div role="dialog" aria-modal="true" aria-label={`${who.name}님 신고·차단`} className="dialog safety" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" data-nosheet aria-label={`${who.name}님 신고·차단`} className="dialog safety" onClick={(e) => e.stopPropagation()}>
             {step === 'menu' && (
               <>
                 <h2>{who.name}님</h2>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useBack } from '../back';
 import { useEscape } from '../useEscape';
-import { useSwipeDown } from '../swipe';
 import { addDays, isDone, todayStr } from '../lib';
 import type { Reading } from '../types';
 import { PHASE_LABEL, PRESETS, ROUNDS, fmtClock, fmtMin, minutesOn, minutesSince, streakOf, type Timer } from '../timer';
@@ -48,7 +47,6 @@ export function TimerCard({ timer, onOpen }: { timer: Timer; onOpen: () => void 
 export default function TimerDialog({ timer, items, onPage, onClose }: Props) {
   useBack(true, onClose);
   useEscape(onClose);
-  const sheet = useSwipeDown(onClose); // 휴대폰에서는 아래로 끌어내려 닫는다
   const { st, remaining, total, finished } = timer;
   const reading = items.filter((r) => !isDone(r));
   const book = reading.find((r) => r.id === st.readingId);
@@ -84,7 +82,7 @@ export default function TimerDialog({ timer, items, onPage, onClose }: Props) {
 
   return (
     <div className="overlay timerov" onClick={onClose}>
-      <div ref={sheet} role="dialog" aria-modal="true" aria-label="독서 타이머" className="dialog timerbox swipeable" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="독서 타이머" className="dialog timerbox swipeable" onClick={(e) => e.stopPropagation()}>
         <h2>독서 타이머</h2>
 
         <label className="timerbook">

@@ -45,6 +45,13 @@ window.addEventListener('popstate', (e) => {
   sync();
 });
 
+/** 화면을 끌어내려 닫을 때: 뒤로가기를 누른 것과 같게 맨 위 화면을 닫는다. 닫을 화면이 없으면 false */
+export function dismissTop() {
+  if (!stack.length || stack[stack.length - 1] === undefined) return false;
+  window.history.back();
+  return true;
+}
+
 /**
  * active 인 동안 뒤로가기를 누르면 close 를 부른다.
  * bottom: 탭 이동처럼 다른 화면보다 아래에 깔리는 것

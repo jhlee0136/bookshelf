@@ -88,7 +88,7 @@ textarea { resize: vertical; }
 .spine::before, .spine::after { content: ''; position: absolute; left: 20%; right: 20%; height: 1px; background: currentColor; opacity: .35; }
 .spine::before { top: 9px; }
 .spine::after { bottom: 7px; }
-.spine:hover { transform: translateY(-12px); box-shadow: inset -3px 0 5px var(--k-00000014), 0 10px 14px -8px var(--k-00000040); }
+@media (hover: hover) { .spine:hover { transform: translateY(-12px); box-shadow: inset -3px 0 5px var(--k-00000014), 0 10px 14px -8px var(--k-00000040); } }
 .spine .t {
   writing-mode: vertical-rl; font-family: var(--serif); font-size: 13px; font-weight: 700; line-height: 1.25;
   overflow: hidden; text-overflow: ellipsis; flex: 1 1 0; min-height: 0; letter-spacing: 0;
@@ -703,7 +703,7 @@ textarea.ruled, .qrow input { border-radius: 0; }
 
   /* 창은 아래에서 올라오는 시트 */
   .overlay:has(> .dialog) { place-items: end center; padding: 0; }
-  .dialog, .dialog.scanner { width: 100%; max-height: 92dvh; overflow: auto; border-radius: 18px 18px 0 0; border-width: 1px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); animation: sheet .28s cubic-bezier(.2, .8, .2, 1); }
+  .dialog, .dialog.scanner { width: 100%; max-height: 92dvh; overflow: auto; border-radius: 18px 18px 0 0; border-width: 1px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); animation: sheet .38s cubic-bezier(.32, .72, 0, 1); }
   .dialog > * { flex: none; }
   .inline.two { flex-direction: column; gap: var(--space-sm); }
   .actions .primary { flex: 1; }
@@ -735,7 +735,7 @@ textarea.ruled, .qrow input { border-radius: 0; }
   .lstart .gbtn { width: 100%; }
   .lfeatures { grid-template-columns: 1fr; margin-top: 20px; }
 }
-@keyframes sheet { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dialog { animation: none !important; } }
 
 /* 책장 연도 고르기: 해가 많아지면 옆으로 밀어서 본다 */
@@ -1319,8 +1319,8 @@ main > .today + .install { margin-top: 18px; }
 
 /* 끌어내려 닫는 창: 위에 손잡이를 보여 준다 */
 @media (max-width: 700px) {
-  .dialog.swipeable { overscroll-behavior: contain; padding-top: 10px; }
-  .dialog.swipeable::before { content: ''; flex: none; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .45; }
+  .overlay > .dialog:not([data-nosheet]):not([role='alertdialog']) { overscroll-behavior: contain; padding-top: 10px; will-change: transform; }
+  .overlay > .dialog:not([data-nosheet]):not([role='alertdialog'])::before { content: ''; flex: none; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .45; }
 }
 
 /* 메시지 목록: 왼쪽으로 밀면 삭제 */
@@ -1629,3 +1629,42 @@ p, .freview, .fquote, blockquote { text-wrap: pretty; }
 .shelftool { display: flex; justify-content: flex-end; margin: var(--space-xs) 0 0; }
 .dialog.sharecard label.incl { display: flex; flex-direction: row; align-items: center; gap: var(--space-xs); min-height: var(--tap); margin: 0; font-size: 14px; }
 .dialog.sharecard label.incl input { width: 18px; height: 18px; min-height: 0; margin: 0; }
+
+/* 휴대폰에서 화면이 손가락을 따라 좌우로 밀리거나 가장자리에서 튕기지 않게 한다.
+   세로 스크롤과 두 손가락 확대는 그대로 둔다. 책 넘기기 같은 가로 쓸기는 자바스크립트가 직접 받는다 */
+@media (max-width: 700px) {
+  html { overscroll-behavior-x: none; }
+  * { touch-action: pan-y pinch-zoom; }
+  .shotwrap { touch-action: none; }
+  input[type='range'] { touch-action: pan-x pan-y; }
+}
+
+/* ---------- 손가락에 반응하는 느낌 ----------
+   누르는 순간 바로 눌리고(0.06초), 떼면 스프링처럼 부드럽게 돌아온다.
+   :where 로 감싸 우선순위를 0 으로 두어, 이미 정해 둔 개별 전환은 그대로 따른다 */
+:where(button:not(:disabled):not(.spine):not(.cell):not(.onshelf), .bookrow, .nowcard) {
+  transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+  transition-duration: .35s;
+  transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+:where(button:not(:disabled):not(.spine):not(.cell):not(.onshelf), .bookrow, .nowcard):active { transform: scale(.97); transition-duration: .06s; }
+.top .tabs button:active { transform: scale(.92); }
+
+/* ---------- 반투명 소재: 위아래 바 밑으로 내용이 지나간다 ---------- */
+.top { background-color: color-mix(in oklab, var(--wall) 82%, transparent); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+@media (max-width: 700px) {
+  .top .tabs { background-color: color-mix(in oklab, var(--paper) 84%, transparent); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+}
+.dialog h2, .hello h2, .rtext h2 { letter-spacing: -.01em; }
+
+/* ---------- 접근성 설정 ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .top { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--wall); }
+  @media (max-width: 700px) { .top .tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--paper); } }
+}
+@media (prefers-contrast: more) {
+  :root { --line: #6f6f68; --muted: #4a4d49; }
+  .ghost, .dialog, .bookrow, input, textarea, select { border-color: var(--ink); }
+  .top { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--wall); }
+  @media (max-width: 700px) { .top .tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--paper); } }
+}

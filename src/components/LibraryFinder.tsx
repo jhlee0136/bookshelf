@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useBack } from '../back';
 import { useEscape } from '../useEscape';
-import { useSwipeDown } from '../swipe';
 import { REGIONS } from '../regions';
 import { findLibraries, usePlace, type Lib } from '../library';
 
@@ -21,7 +20,6 @@ const status = (l: Lib) =>
 export default function LibraryFinder({ isbn, title, onClose }: Props) {
   useBack(true, onClose);
   useEscape(onClose);
-  const sheet = useSwipeDown(onClose); // 휴대폰에서는 아래로 끌어내려 닫는다
   const [place, setPlace] = usePlace();
   const [libs, setLibs] = useState<Lib[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -55,7 +53,7 @@ export default function LibraryFinder({ isbn, title, onClose }: Props) {
 
   return (
     <div className="overlay libov" onClick={onClose}>
-      <div ref={sheet} role="dialog" aria-modal="true" aria-label={`${title} 도서관에서 찾기`} className="dialog libfind swipeable" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={`${title} 도서관에서 찾기`} className="dialog libfind swipeable" onClick={(e) => e.stopPropagation()}>
         <h2>도서관에서 찾기</h2>
         <p className="muted small">{title}</p>
 
