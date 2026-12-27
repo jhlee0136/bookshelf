@@ -3,6 +3,7 @@ import { useEscape } from '../useEscape';
 import InstallHint from './InstallHint';
 import Privacy from './Privacy';
 import PushSetting from './PushSetting';
+import QuoteReminder from './QuoteReminder';
 import AccountSettings, { NotifyKinds } from './AccountSettings';
 import type { Reading } from '../types';
 import { supabase } from '../supabase';
@@ -160,6 +161,7 @@ export default function ProfileDialog({ profile, first, onSave, onClose, onSignO
 
         {err && <p className="warn">{err}</p>}
         {!first && <PushSetting />}
+        {!first && <QuoteReminder />}
         {!first && supabase && <NotifyKinds uid={profile.id} />}
         {!first && <InstallHint always />}
         {!first && supabase && <AccountSettings uid={profile.id} readings={readings} />}
