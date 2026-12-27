@@ -5,7 +5,7 @@ import { KDC_CLASSES, isDone, spineStyle, yearLabel, yearOf } from '../lib';
 import Decor from './Decor';
 import ShareShelf from './ShareShelf';
 import { useCoverTints } from '../tint';
-import { useSpineImages, type SpineImage } from '../spineImg';
+import { useShelfSpines, type SpineImage } from '../spineImg';
 
 interface Props {
   items: Reading[];
@@ -85,7 +85,7 @@ function splitRows(books: Reading[], unit: HTMLElement, images: ReadonlyMap<stri
 function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; onOpen: (id: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState<Reading[][]>([books]);
-  const images = useSpineImages();
+  const images = useShelfSpines(books);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -142,6 +142,7 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
           <div className="board" />
         </div>
       ))}
+      {books.some((r) => images.get(r.id)?.url.startsWith('https:')) && <p className="spinecredit muted small">책등 그림: 예스24</p>}
     </div>
   );
 }
