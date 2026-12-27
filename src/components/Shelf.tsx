@@ -5,6 +5,7 @@ import { KDC_CLASSES, isDone, spineStyle, yearLabel, yearOf } from '../lib';
 import Decor from './Decor';
 import ShareShelf from './ShareShelf';
 import { useCoverTints } from '../tint';
+import { useSpineImages, type SpineImage } from '../spineImg';
 
 interface Props {
   items: Reading[];
@@ -47,7 +48,14 @@ function group(items: Reading[], mode: Mode): Group[] {
 }
 
 // 책이 많으면 한 줄에 들어가는 만큼씩 끊어, 줄마다 선반을 하나씩 깐다
-function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
+// 책등 이미지를 넣은 책은 그림 비율대로 폭을 정한다 (누를 수 있게 아주 얇게는 하지 않는다)
+function spineWidth(r: Reading, images: ReadonlyMap<string, SpineImage>) {
+  const s = spineStyle(r);
+  const img = images.get(r.id);
+  return img ? Math.min(80, Math.max(24, Math.round(s.height * img.ratio))) : s.width;
+}
+
+function splitRows(books: Reading[], unit: HTMLElement, images: ReadonlyMap<string, SpineImage>): Reading[][] {
   const css = getComputedStyle(unit);
   const num = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
   const gap = 2; // .row 의 책 사이 간격
@@ -55,7 +63,7 @@ function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
   const rows: Reading[][] = [[]];
   let used = 0;
   for (const r of books) {
-    const w = spineStyle(r).width;
+    const w = spineWidth(r, images);
     const cur = rows[rows.length - 1];
     if (cur.length && used + gap + w > room(false)) {
       rows.push([r]);
@@ -66,7 +74,7 @@ function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
     }
   }
   // 마지막 줄은 옆에 놓는 소품(램프, 화분)이 있어 더 좁다
-  const width = (list: Reading[]) => list.reduce((s, r) => s + spineStyle(r).width, 0) + gap * Math.max(0, list.length - 1);
+  const width = (list: Reading[]) => list.reduce((s, r) => s + spineWidth(r, images), 0) + gap * Math.max(0, list.length - 1);
   while (rows[rows.length - 1].length > 1 && width(rows[rows.length - 1]) > room(true)) {
     const last = rows[rows.length - 1];
     rows.push([last.pop()!]);
@@ -77,18 +85,19 @@ function splitRows(books: Reading[], unit: HTMLElement): Reading[][] {
 function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; onOpen: (id: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState<Reading[][]>([books]);
+  const images = useSpineImages();
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const fit = () => {
-      const next = splitRows(books, el);
+      const next = splitRows(books, el, images);
       setRows((old) => (old.length === next.length && old.every((row, i) => row.length === next[i].length && row.every((r, j) => r === next[i][j])) ? old : next));
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [books]);
+  }, [books, images]);
   return (
     <div className="unit" ref={ref}>
       <Decor n={index} />
@@ -97,6 +106,21 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
           <div className={`row ${i === rows.length - 1 ? 'last' : ''}`}>
             {row.map((r) => {
               const s = spineStyle(r);
+              const img = images.get(r.id);
+              if (img)
+                return (
+                  <span key={r.id} className="slot">
+                    <button
+                      className={`spine photo ${isDone(r) ? '' : 'reading'}`}
+                      style={{ backgroundImage: `url(${img.url})`, width: spineWidth(r, images), height: s.height }}
+                      onClick={() => onOpen(r.id)}
+                      title={`${r.title} — ${r.author}`}
+                      aria-label={`${r.title} — ${r.author}`}
+                    >
+                      {!isDone(r) && <i className="ribbon" />}
+                    </button>
+                  </span>
+                );
               return (
                 <span key={r.id} className="slot">
                   <button

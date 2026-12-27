@@ -262,6 +262,17 @@ select { font: inherit; width: 100%; border: 1px solid var(--line); border-radiu
 /* 마름모 표 */
 .spine[data-v='7']::before { top: 11px; left: 50%; right: auto; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); opacity: var(--ao, .35); }
 .spine[data-v='1'], .spine[data-v='3'], .spine[data-v='4'], .spine[data-v='6'], .spine[data-v='7'] { padding-top: 28px; }
+.spine.photo { background-size: 100% 100%; background-repeat: no-repeat; padding: 0; }
+.spine.photo::before, .spine.photo::after { display: none; }
+.facts .spinefact { flex-direction: column; align-items: stretch; }
+.facts .spinefact dd { text-align: left; }
+.spinepick a { color: inherit; }
+.spinepick { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
+.spinepick-row { display: flex; align-items: center; gap: var(--space-sm); }
+.spinepick img { height: 48px; width: auto; }
+.spinepick p { margin: 0; }
+.spinepick summary { cursor: pointer; }
+.spinepick input[type='url'] { width: 100%; min-width: 0; margin: var(--space-xs) 0; }
 .sticker {
   margin-top: var(--space-xs); padding: var(--space-3xs) 0; width: 74%; text-align: center; font-size: 9px; letter-spacing: 0; font-weight: 600;
   background: var(--color-paper-2); color: var(--color-ink); border-radius: 1px; box-shadow: 0 0 0 .5px var(--k-0002);

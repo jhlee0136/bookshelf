@@ -10,6 +10,8 @@ import PeriodEdit from './PeriodEdit';
 import Progress from './Progress';
 import { PUBLIC_NOTICE, THOUGHT_MAX_LEN, publicBlock } from '../quoteRules';
 import CharCount from './CharCount';
+import SpineImagePick from './SpineImagePick';
+import { removeSpineImage } from '../spineImg';
 import { askConfirm } from '../confirm';
 import { fmtMin } from '../timer';
 
@@ -285,6 +287,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
             )}
           </dd>
         </div>
+        {!readOnly && <SpineImagePick reading={r} />}
         {!readOnly && showVisibility && (
           <div>
             <dt>책 공개</dt>
@@ -345,7 +348,11 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
 
       {!readOnly && (
         <div className="bookacts">
-          <button className="link danger" onClick={async () => (await askConfirm('이 기록을 삭제할까요?', { ok: '삭제', danger: true })) && onDelete()}>
+          <button className="link danger" onClick={async () => {
+            if (!(await askConfirm('이 기록을 삭제할까요?', { ok: '삭제', danger: true }))) return;
+            removeSpineImage(r.id);
+            onDelete();
+          }}>
             기록 삭제
           </button>
           {!editPeriod && (
