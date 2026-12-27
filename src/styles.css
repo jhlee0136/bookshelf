@@ -1377,6 +1377,8 @@ main:focus { outline: none; }
 /* 제목은 줄이 고르게, 본문은 마지막 줄에 한 글자만 남지 않게 */
 h1, h2, h3, .exh { text-wrap: balance; }
 p, .freview, .fquote, blockquote { text-wrap: pretty; }
+/* 옮겨 적은 문장은 양쪽 끝을 맞춘다 */
+blockquote, .pquote { text-align: justify; }
 /* 숫자가 바뀌어도 폭이 흔들리지 않게 */
 .qacts, .stat, .charcount, .turner, .fbtn b, .progress { font-variant-numeric: tabular-nums; }
 

@@ -2,27 +2,16 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBack } from '../back';
 import { CARD_STYLES, drawCard, joinPicked, sentences, type CardLine, type CardStyle } from '../card';
-import { PUBLIC_MAX_LEN as MAX } from '../quoteRules';
-
-/** 앞에서부터 글자 수 안에 들어가는 문장들 */
-const leading = (parts: string[]) => {
-  const list: number[] = [];
-  while (list.length < parts.length && joinPicked(parts, [...list, list.length]).length <= MAX) list.push(list.length);
-  return list;
-};
 
 export default function ShareCard({ line, onClose }: { line: CardLine; onClose: () => void }) {
   useBack(true, onClose);
   // 긴 글은 글씨가 작아지므로, 카드에 넣을 문장만 고를 수 있게 한다
   const parts = sentences(line.text);
   const long = line.text.length > 120 && parts.length > 1;
-  const over = line.text.length > MAX; // 카드에는 저작권 보호를 위해 이만큼만 넣는다
-  const [picked, setPicked] = useState<number[]>(() => (over ? leading(parts) : [])); // 비어 있으면 처음부터
+  const [picked, setPicked] = useState<number[]>([]); // 비어 있으면 전체
   const [picking, setPicking] = useState(false);
-  const chosen = picked.length ? joinPicked(parts, picked) : line.text;
-  const text = chosen.length > MAX ? `${chosen.slice(0, MAX - 1)}…` : chosen;
-  const fits = (list: number[]) => list.length < 2 || joinPicked(parts, list).length <= MAX;
-  const toggle = (n: number) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : fits([...p, n]) ? [...p, n] : p));
+  const text = picked.length ? joinPicked(parts, picked) : line.text;
+  const toggle = (n: number) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
   const [style, setStyle] = useState<CardStyle>(CARD_STYLES[0]);
   // 공유 창은 누른 즉시 열어야 해서(아이폰) 그림을 미리 만들어 둔다
   const [card, setCard] = useState<{ file: File; url: string } | null>(null);
@@ -83,11 +72,11 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
           <>
             <div className="picklist">
               {parts.map((s, n) => (
-                <button key={n} type="button" aria-pressed={picked.includes(n)} disabled={!picked.includes(n) && !fits([...picked, n])} onClick={() => toggle(n)}>{s}</button>
+                <button key={n} type="button" aria-pressed={picked.includes(n)} onClick={() => toggle(n)}>{s}</button>
               ))}
             </div>
             <p className="muted small">
-              {picked.length ? `${picked.length}문장, ${text.length}/${MAX}자` : over ? `고르지 않으면 앞에서 ${MAX}자까지 넣어요.` : '고르지 않으면 전체를 넣어요.'}
+              {picked.length ? `${picked.length}문장, ${text.length}자` : '고르지 않으면 전체를 넣어요.'}
             </p>
             <div className="actions">
               <button type="button" className="link" onClick={() => setPicked([])}>모두 해제</button>
@@ -99,7 +88,6 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
         <div className="cardview">
           {card ? <img src={card.url} alt={`${line.title}의 문장 카드`} /> : <p className="muted">만드는 중…</p>}
         </div>
-        {over && <p className="muted small">저작권 보호를 위해 카드에는 {MAX}자까지 넣어요.</p>}
         {long && (
           <button type="button" className="ghost pickbtn" onClick={() => setPicking(true)}>
             {picked.length ? `${picked.length}문장을 넣었어요. 다시 고르기` : '글이 길어요. 넣을 문장 고르기'}

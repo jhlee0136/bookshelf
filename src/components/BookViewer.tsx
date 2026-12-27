@@ -120,7 +120,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
     return () => clearTimeout(t);
   }, [arrived, coverReady]);
 
-  const blocked = publicBlock(quote, r.quotes); // 새 문장을 공개할 수 없는 이유
+  const blocked = publicBlock(r.quotes); // 새 문장을 공개할 수 없는 이유
   const willPublic = isPublic && !blocked;
 
   const addQuote = () => {

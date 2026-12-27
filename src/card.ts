@@ -35,6 +35,7 @@ export const joinPicked = (all: string[], picked: number[]) =>
 /** 폭에 맞게 줄을 나눈다. 되도록 띄어쓰기에서 끊고, 한 낱말이 너무 길면 글자에서 끊는다 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const lines: string[] = [];
+  const ends = new Set<number>(); // 문단의 마지막 줄 (양쪽으로 벌리지 않는다)
   for (const para of text.split('\n')) {
     let line = '';
     for (const word of para.split(/\s+/).filter(Boolean)) {
@@ -53,9 +54,21 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
         line += ch;
       }
     }
+    ends.add(lines.length);
     lines.push(line);
   }
-  return lines;
+  return { lines, ends };
+}
+
+/** 낱말 사이를 벌려 양쪽 끝을 맞춘다. 낱말이 하나뿐이면 그대로 둔다 */
+function justified(ctx: CanvasRenderingContext2D, line: string, x: number, y: number, width: number) {
+  const words = line.split(' ');
+  if (words.length < 2) return ctx.fillText(line, x, y);
+  const gap = (width - words.reduce((s, w) => s + ctx.measureText(w).width, 0)) / (words.length - 1);
+  for (const w of words) {
+    ctx.fillText(w, x, y);
+    x += ctx.measureText(w).width + gap;
+  }
 }
 
 /** 한 줄에 안 들어가면 뒤를 줄인다 */
@@ -74,19 +87,33 @@ export async function drawCard(q: CardLine, picked: CardStyle, photo?: HTMLImage
   await Promise.all([400, 600].map((w) => document.fonts.load(`${w} 40px ${SERIF}`, used))).catch(() => {});
 
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
   const ctx = canvas.getContext('2d')!;
+
+  // 긴 문장은 글자를 줄여서 맞추고, 가장 작게 해도 넘치면 자르지 않고 그림을 아래로 늘린다
+  const top = 520;
+  const room = 840;
+  let size = 64;
+  let wrapped: ReturnType<typeof wrap>;
+  for (; ; size -= 2) {
+    ctx.font = `400 ${size}px ${SERIF}`;
+    wrapped = wrap(ctx, q.text.trim(), W - PAD * 2);
+    if (wrapped.lines.length * size * 1.75 <= room || size <= 30) break;
+  }
+  const { lines, ends } = wrapped;
+  const lh = size * 1.75;
+  const extra = Math.max(0, Math.ceil(lines.length * lh - room));
+  canvas.width = W;
+  canvas.height = H + extra;
   ctx.fillStyle = style.bg;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, W, H + extra);
   if (photo) {
     // 카드를 빈틈없이 채우고 넘치는 부분은 자른 뒤, 글자가 읽히도록 어둡게 덮는다
-    const k = Math.max(W / photo.naturalWidth, H / photo.naturalHeight);
+    const k = Math.max(W / photo.naturalWidth, (H + extra) / photo.naturalHeight);
     const w = photo.naturalWidth * k;
     const h = photo.naturalHeight * k;
-    ctx.drawImage(photo, (W - w) / 2, (H - h) / 2, w, h);
+    ctx.drawImage(photo, (W - w) / 2, (H + extra - h) / 2, w, h);
     ctx.fillStyle = '#00000073';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, H + extra);
     ctx.shadowColor = '#00000080';
     ctx.shadowBlur = 12;
   }
@@ -95,26 +122,12 @@ export async function drawCard(q: CardLine, picked: CardStyle, photo?: HTMLImage
   ctx.font = `600 190px ${SERIF}`;
   ctx.fillText('“', PAD - 10, 480);
 
-  // 긴 문장은 글자를 줄여서 맞추고, 그래도 넘치면 자른다
-  const top = 520;
-  const room = 840;
-  let size = 64;
-  let lines: string[] = [];
-  for (; ; size -= 2) {
-    ctx.font = `400 ${size}px ${SERIF}`;
-    lines = wrap(ctx, q.text.trim(), W - PAD * 2);
-    if (lines.length * size * 1.75 <= room || size <= 30) break;
-  }
-  const lh = size * 1.75;
-  const fit = Math.floor(room / lh);
-  if (lines.length > fit) {
-    lines = lines.slice(0, fit);
-    lines[fit - 1] = `${lines[fit - 1].slice(0, -1)}…`;
-  }
+  ctx.font = `400 ${size}px ${SERIF}`;
   ctx.fillStyle = style.ink;
-  const y0 = top + (room - lines.length * lh) / 2;
-  lines.forEach((l, i) => ctx.fillText(l, PAD, y0 + i * lh + size));
+  const y0 = top + (room + extra - lines.length * lh) / 2;
+  lines.forEach((l, i) => (ends.has(i) ? ctx.fillText(l, PAD, y0 + i * lh + size) : justified(ctx, l, PAD, y0 + i * lh + size, W - PAD * 2)));
 
+  ctx.translate(0, extra); // 아래쪽 제목·지은이는 늘어난 만큼 내려 그린다
   ctx.fillStyle = style.accent;
   ctx.fillRect(PAD, 1440, 70, 4);
   ctx.fillStyle = style.ink;

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Quote } from '../types';
 import { Toggle } from './Toggles';
 import ShareCard from './ShareCard';
-import { PUBLIC_MAX_LEN, PUBLIC_NOTICE, THOUGHT_MAX_LEN, publicBlock } from '../quoteRules';
+import { PUBLIC_NOTICE, THOUGHT_MAX_LEN, publicBlock } from '../quoteRules';
 import CharCount from './CharCount';
 import { askConfirm } from '../confirm';
 
@@ -43,9 +43,7 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
   const q = quotes[i];
   const onNew = !readOnly && i >= quotes.length;
   useEffect(() => onNewPage?.(onNew), [onNew]); // eslint-disable-line react-hooks/exhaustive-deps
-  const blocked = q && !q.isPublic ? publicBlock(q.text, quotes.filter((x) => x.id !== q.id)) : '';
-  // 공개한 문장을 길게 고치면 비공개로 바뀐다
-  const tooLong = !!q?.isPublic && draft.text.trim().length > PUBLIC_MAX_LEN && draft.text.trim() !== q.text;
+  const blocked = q && !q.isPublic ? publicBlock(quotes.filter((x) => x.id !== q.id)) : '';
 
   const go = (n: number) => {
     if (n < 0 || n >= total) return;
@@ -97,7 +95,6 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
                   aria-label="내 생각"
                 />
                 {draft.note && <CharCount text={draft.note} />}
-                {tooLong && <p className="pubhint">{PUBLIC_MAX_LEN}자를 넘어서, 저장하면 나만 보기로 바뀌어요.</p>}
                 <div>
                   <input
                     type="number"
@@ -118,8 +115,7 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
                         text: draft.text.trim(),
                         page: Number(draft.page) > 0 ? Math.floor(Number(draft.page)) : undefined,
                         note: note || undefined,
-                        isPublic: q.isPublic && !tooLong,
-                        notePublic: note && !tooLong ? q.notePublic : false,
+                        notePublic: note ? q.notePublic : false,
                       });
                       setEditing(null);
                     }}
