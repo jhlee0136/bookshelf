@@ -48,11 +48,12 @@ function group(items: Reading[], mode: Mode): Group[] {
 }
 
 // 책이 많으면 한 줄에 들어가는 만큼씩 끊어, 줄마다 선반을 하나씩 깐다
-// 책등 이미지를 넣은 책은 그림 비율대로 폭을 정한다 (누를 수 있게 아주 얇게는 하지 않는다)
+// 책등 이미지는 글씨가 눌리지 않게 그림 비율을 지키고, 얇은 책도 읽히게 조금 크게 꽂는다
+const photoHeight = (r: Reading) => Math.round(spineStyle(r).height * 1.35);
 function spineWidth(r: Reading, images: ReadonlyMap<string, SpineImage>) {
-  const s = spineStyle(r);
   const img = images.get(r.id);
-  return img ? Math.min(80, Math.max(24, Math.round(s.height * img.ratio))) : s.width;
+  // 아주 얇은 책만 손가락으로 누를 수 있게 최소 폭을 둔다
+  return img ? Math.max(14, Math.round(photoHeight(r) * img.ratio)) : spineStyle(r).width;
 }
 
 function splitRows(books: Reading[], unit: HTMLElement, images: ReadonlyMap<string, SpineImage>): Reading[][] {
@@ -109,10 +110,10 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
               const img = images.get(r.id);
               if (img)
                 return (
-                  <span key={r.id} className="slot">
+                  <span key={r.id} className="slot" style={{ height: photoHeight(r) }}>
                     <button
                       className={`spine photo ${isDone(r) ? '' : 'reading'}`}
-                      style={{ backgroundImage: `url(${img.url})`, width: spineWidth(r, images), height: s.height }}
+                      style={{ backgroundImage: `url(${img.url})`, width: spineWidth(r, images), height: photoHeight(r) }}
                       onClick={() => onOpen(r.id)}
                       title={`${r.title} — ${r.author}`}
                       aria-label={`${r.title} — ${r.author}`}
