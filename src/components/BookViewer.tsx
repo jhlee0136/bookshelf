@@ -1,7 +1,7 @@
 import { useBack } from '../back';
 import { useEscape } from '../useEscape';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import type { Reading } from '../types';
+import type { Quote, Reading } from '../types';
 import { KDC_CLASSES, isDone, todayStr, uid } from '../lib';
 import { Toggle, VisibilityPick } from './Toggles';
 import QuoteScanner from './QuoteScanner';
@@ -120,13 +120,49 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
     return () => clearTimeout(t);
   }, [arrived, coverReady]);
 
-  const blocked = publicBlock(r.quotes); // 새 문장을 공개할 수 없는 이유
+  // 고치는 중인 문장. 새로 쓰는 화면을 그대로 쓰고, 쓰다 만 새 문장은 잠시 치워 둔다
+  const [editing, setEditing] = useState<Quote | null>(null);
+  const stash = useRef({ quote: '', page: '', note: '', noteOpen: false, isPublic: false, notePublic: false });
+  const fill = (v: typeof stash.current) => {
+    setQuote(v.quote);
+    setPage(v.page);
+    setNote(v.note);
+    setNoteOpen(v.noteOpen);
+    setPublic(v.isPublic);
+    setNotePublic(v.notePublic);
+  };
+  const startEdit = (q: Quote) => {
+    stash.current = { quote, page, note, noteOpen, isPublic, notePublic };
+    fill({ quote: q.text, page: q.page ? String(q.page) : '', note: q.note ?? '', noteOpen: !!q.note, isPublic: !!q.isPublic, notePublic: !!q.notePublic });
+    setEditing(q);
+  };
+  const endEdit = () => {
+    fill(stash.current);
+    setEditing(null);
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+
+  // 이 문장을 공개할 수 없는 이유 (이미 공개한 문장은 계속 공개할 수 있다)
+  const blocked = editing?.isPublic ? '' : publicBlock(r.quotes.filter((x) => x.id !== editing?.id));
   const willPublic = isPublic && !blocked;
 
   const addQuote = () => {
     const text = quote.trim();
     if (!text) return;
     const thought = note.trim();
+    if (editing) {
+      const next: Quote = {
+        ...editing,
+        text,
+        page: Number(page) > 0 ? Math.floor(Number(page)) : undefined,
+        note: thought || undefined,
+        isPublic: willPublic,
+        notePublic: !!thought && willPublic && notePublic,
+      };
+      onUpdate({ quotes: r.quotes.map((x) => (x.id === next.id ? next : x)) });
+      endEdit();
+      return;
+    }
     onUpdate({
       quotes: [
         ...r.quotes,
@@ -382,8 +418,8 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
       >
         <div className={`book ${stage} side-${side}`}>
           {/* 맨 아래: 오른쪽 페이지(글귀) */}
-          <div className={`page right ${quote || note ? 'writing' : ''} ${!readOnly ? (onNewPage ? 'noquotes' : 'viewing') : ''}`}>
-            <h3>{readOnly ? '수집한 문장' : '문장 수집'}</h3>
+          <div className={`page right ${quote || note ? 'writing' : ''} ${editing ? 'editing' : ''} ${!readOnly ? (onNewPage || editing ? 'noquotes' : 'viewing') : ''}`}>
+            <h3>{readOnly ? '수집한 문장' : editing ? '문장 고치기' : '문장 수집'}</h3>
             <QuotePager
               book={r}
               quotes={r.quotes}
@@ -394,6 +430,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
               bookPrivate={(r.visibility ?? 'private') === 'private'}
               onSwipeBack={() => setSide('info')}
               onNewPage={setOnNewPage}
+              onEdit={startEdit}
             />
             {!readOnly && (
               <div className="qadd">
@@ -457,6 +494,7 @@ export default function BookViewer({ reading: r, onClose, onUpdate, onDelete, re
                       }
                     }}
                   />
+                  {editing && <button type="button" className="link" onClick={endEdit}>취소</button>}
                   <button className="stamp" onClick={addQuote}>저장</button>
                 </div>
               </div>

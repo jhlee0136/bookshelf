@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Quote } from '../types';
 import { Toggle } from './Toggles';
 import ShareCard from './ShareCard';
-import { PUBLIC_NOTICE, THOUGHT_MAX_LEN, publicBlock } from '../quoteRules';
-import CharCount from './CharCount';
+import { PUBLIC_NOTICE, publicBlock } from '../quoteRules';
 import { askConfirm } from '../confirm';
 
 interface Props {
@@ -16,12 +15,11 @@ interface Props {
   bookPrivate?: boolean;
   onSwipeBack: () => void; // 첫 글귀에서 더 뒤로 넘기면 (휴대폰) 책 정보 쪽으로
   onNewPage?: (isNew: boolean) => void; // 맨 끝의 빈 쪽(새 문장 쓰는 쪽)에 있는지 알린다
+  onEdit?: (q: Quote) => void; // 고치기: 새 문장을 쓰는 화면에서 고친다
 }
 
 // 글귀를 한 쪽에 하나씩 보여 주고, 책장을 넘기듯 앞뒤로 넘겨 읽는다.
-export default function QuotePager({ book, quotes, readOnly, onDelete, onChange, shareable, bookPrivate, onSwipeBack, onNewPage }: Props) {
-  const [editing, setEditing] = useState<string | null>(null); // 고치는 중인 문장
-  const [draft, setDraft] = useState({ text: '', page: '', note: '' });
+export default function QuotePager({ book, quotes, readOnly, onDelete, onChange, shareable, bookPrivate, onSwipeBack, onNewPage, onEdit }: Props) {
   const [index, setIndex] = useState(0);
   const [sharing, setSharing] = useState(false);
   const [dir, setDir] = useState<'next' | 'prev'>('next');
@@ -75,82 +73,21 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
           readOnly ? <p className="muted">아직 수집한 문장이 없습니다.</p> : null
         ) : (
           <article key={q.id} className={`qleaf ${dir}`}>
-            {editing === q.id ? (
-              <div className="noteedit">
-                <textarea
-                  className="notein"
-                  value={draft.text}
-                  onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
-                  rows={4}
-                  aria-label="문장"
-                  autoFocus
-                />
-                <textarea
-                  className="notein"
-                  value={draft.note}
-                  onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
-                  placeholder="이 문장을 읽고 든 생각 (선택)"
-                  rows={3}
-                  maxLength={THOUGHT_MAX_LEN}
-                  aria-label="내 생각"
-                />
-                {draft.note && <CharCount text={draft.note} />}
-                <div>
-                  <input
-                    type="number"
-                    min={1}
-                    value={draft.page}
-                    onChange={(e) => setDraft((d) => ({ ...d, page: e.target.value }))}
-                    placeholder="쪽"
-                    aria-label="쪽"
-                  />
-                  <button className="link" onClick={() => setEditing(null)}>취소</button>
-                  <button
-                    className="link"
-                    disabled={!draft.text.trim()}
-                    onClick={() => {
-                      const note = draft.note.trim();
-                      onChange({
-                        ...q,
-                        text: draft.text.trim(),
-                        page: Number(draft.page) > 0 ? Math.floor(Number(draft.page)) : undefined,
-                        note: note || undefined,
-                        notePublic: note ? q.notePublic : false,
-                      });
-                      setEditing(null);
-                    }}
-                  >
-                    저장
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <blockquote>{q.text}</blockquote>
-                {q.note && <p className="mynote">{q.note}</p>}
-              </>
-            )}
+            <blockquote>{q.text}</blockquote>
+            {q.note && <p className="mynote">{q.note}</p>}
             <div className="qmeta">
               <span>{q.page ? `${q.page}쪽` : ''}</span>
-              {!readOnly && editing !== q.id && (
+              {!readOnly && (
                 <span className="qtools">
                   <button className="link" onClick={() => setSharing(true)}>카드로 공유</button>
-                  <button
-                    className="link"
-                    onClick={() => {
-                      setDraft({ text: q.text, page: q.page ? String(q.page) : '', note: q.note ?? '' });
-                      setEditing(q.id);
-                    }}
-                  >
-                    고치기
-                  </button>
+                  <button className="link" onClick={() => onEdit?.(q)}>고치기</button>
                   <button className="link" onClick={async () => (await askConfirm('이 문장을 삭제할까요?', { ok: '삭제', danger: true })) && onDelete(q.id)}>
                     삭제
                   </button>
                 </span>
               )}
             </div>
-            {!readOnly && shareable && editing !== q.id && (
+            {!readOnly && shareable && (
               <div className="toggles">
                 <Toggle label="문장 공개" on={!!q.isPublic} disabled={!!blocked} onChange={(v) => onChange({ ...q, isPublic: v, notePublic: v && q.notePublic })} />
                 {q.note && (
@@ -158,7 +95,7 @@ export default function QuotePager({ book, quotes, readOnly, onDelete, onChange,
                 )}
               </div>
             )}
-            {!readOnly && shareable && editing !== q.id && (blocked || q.isPublic) && <p className="pubhint">{blocked || PUBLIC_NOTICE}</p>}
+            {!readOnly && shareable && (blocked || q.isPublic) && <p className="pubhint">{blocked || PUBLIC_NOTICE}</p>}
             {!readOnly && shareable && q.isPublic && bookPrivate && <p className="pubhint">책이 비공개라 아직 나만 볼 수 있어요.</p>}
           </article>
         )}

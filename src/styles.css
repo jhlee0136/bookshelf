@@ -266,13 +266,11 @@ select { font: inherit; width: 100%; border: 1px solid var(--line); border-radiu
 .spine.photo::before, .spine.photo::after { display: none; }
 .facts .spinefact { flex-direction: column; align-items: stretch; }
 .facts .spinefact dd { text-align: left; }
-.spinepick a { color: inherit; }
 .spinepick { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
 .spinepick-row { display: flex; align-items: center; gap: var(--space-sm); }
 .spinepick img { height: 48px; width: auto; }
 .spinepick p { margin: 0; }
-.spinepick summary { cursor: pointer; }
-.spinepick input[type='url'] { width: 100%; min-width: 0; margin: var(--space-xs) 0; }
+.spinecredit { margin: var(--space-2xs) 0 0; text-align: right; }
 .sticker {
   margin-top: var(--space-xs); padding: var(--space-3xs) 0; width: 74%; text-align: center; font-size: 9px; letter-spacing: 0; font-weight: 600;
   background: var(--color-paper-2); color: var(--color-ink); border-radius: 1px; box-shadow: 0 0 0 .5px var(--k-0002);
@@ -920,8 +918,6 @@ body { overflow-wrap: anywhere; }
 @supports (-webkit-touch-callout: none) { .notein { font-size: 16px; } }
 
 .qtools { display: inline-flex; gap: 14px; }
-.noteedit { margin-top: var(--space-sm); }
-.noteedit > div { display: flex; justify-content: flex-end; gap: var(--space-md); margin-top: var(--space-2xs); }
 .tcard .mynote { margin: 18px 0 0; }
 
 /* ---------- 읽은 날짜 안내 ---------- */
@@ -1046,16 +1042,11 @@ input[type="date"] { width: 100%; max-width: 100%; min-width: 0; box-sizing: bor
 .periodedit p { margin: 0; font-size: 12.5px; }
 .periodedit p:empty { display: none; }
 .periodedit > div { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
-.noteedit input { width: 90px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; font-size: 16px; color: var(--ink); }
-.page.right:has(.noteedit) .qadd, .page.right:has(.noteedit) .turner { display: none; }
 
 /* 앱 안 브라우저에서 바깥 브라우저로 */
 .outside { display: grid; justify-items: center; gap: 10px; text-align: center; }
 .outside p { margin: 0; line-height: 1.6; }
 .outside .primary { width: 100%; max-width: 320px; }
-.noteedit { padding-right: var(--space-xs); }
-.noteedit textarea { width: 100%; box-sizing: border-box; }
-.qleaf:has(.noteedit) .qmeta { display: none; }
 
 /* 참여 승인 */
 .requests { padding: var(--space-sm) 0; border-top: 1px solid var(--line); }
@@ -1217,8 +1208,6 @@ li.bookrow .nthumb { background: var(--k-8883); }
 .page .bookacts .savebtn { flex: 1; }
 
 /* 문장 고치기: 쪽과 버튼 */
-.noteedit > div { align-items: center; }
-.noteedit > div input { width: 80px; margin-right: auto; }
 
 /* 홈 화면에 추가 */
 .install { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
@@ -1358,6 +1347,7 @@ main > .today + .install { margin-top: 18px; }
 .charcount.full { color: var(--color-error-strong); }
 /* 아직 문장이 없으면, 안내 문구 자리에 바로 입력 칸이 놓인다 */
 .page.right.noquotes .pager { display: none; }
+.page.right.editing .turner { display: none; } /* 고치는 동안에는 쪽을 넘기지 않는다 */
 .page.right.noquotes .qadd { flex: 1; min-height: 0; padding-top: .8em; }
 .page.right.noquotes .qadd textarea.ruled { flex: 1; min-height: 0; }
 .page.right.viewing .qadd { display: none; }
