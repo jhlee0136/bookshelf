@@ -697,10 +697,10 @@ textarea.ruled, .qrow input { border-radius: 0; }
   .top .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: flex; gap: 0; overflow: visible; order: 0; flex-basis: auto; padding: var(--space-2xs) var(--space-2xs) calc(var(--space-2xs) + env(safe-area-inset-bottom)); background: var(--paper) var(--grain); border-top: 1px solid var(--line); }
   .top .tabs button { flex: 1; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 10px; font-size: 11px; }
   .top .tabs button.on { color: var(--ink); font-weight: 700; }
-  .top .tabs button.on .tabicon { stroke-width: 2.4; }
+  .top .tabs button.on .tabicon { fill: color-mix(in oklab, currentColor 20%, transparent); }
   .tabicon { display: block; width: 24px; height: 24px; }
   .top .tabs .navadd { display: flex; color: var(--accent); }
-  .top .tabs .navadd .tabicon { width: 30px; height: 30px; }
+  .top .tabs .navadd .tabicon { box-sizing: border-box; width: 42px; height: 42px; padding: var(--space-2xs); border-radius: 50%; background: var(--accent); color: var(--paper); stroke-width: 2; }
   .top .tabs .navadd span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   .localnote { margin: calc(-1 * var(--space-xs)) 0 20px; }
