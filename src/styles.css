@@ -604,7 +604,7 @@ blockquote { border-left: 0; padding-left: 0; font-size: 1em; line-height: 1.85;
    누르는 것은 모두 높이 44px 이상. 채움 = 지금 할 일 하나, 테두리 = 그 밖의 행동, 밑줄 = 취소·삭제
    ===================================================================== */
 :root { --muted: #6c6f6a; --accent: #2f545c; --accent-press: #223f45; --ctl: 8px; --tap: 38px; --tap-sm: 32px; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; } /* 화면마다 스크롤바가 생겼다 없어져도 가로 위치가 그대로 */
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 .primary, .ghost { min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; border-radius: var(--ctl); padding: 0 14px; font-weight: 600; font-size: 14px; transition: background .15s, border-color .15s, transform .1s; }
@@ -1668,7 +1668,9 @@ blockquote, .pquote { text-align: justify; }
   transition-timing-function: cubic-bezier(.2, .8, .2, 1);
 }
 :where(button:not(:disabled):not(.spine):not(.cell):not(.onshelf), .bookrow, .nowcard):active { transform: scale(.97); transition-duration: .06s; }
-.top .tabs button:active { transform: scale(.92); }
+/* 메뉴는 누를 때 크기를 바꾸지 않는다 (흔들려 보인다). 색만 살짝 옅어진다. 굵기도 선택 여부와 상관없이 같게 */
+.top .tabs button:active { transform: none; opacity: .6; }
+.top .tabs button, .top .tabs button.on { font-weight: 600; }
 
 /* ---------- 반투명 소재: 위아래 바 밑으로 내용이 지나간다 ---------- */
 .top { background-color: color-mix(in oklab, var(--wall) 82%, transparent); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
