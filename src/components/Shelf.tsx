@@ -100,6 +100,7 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
     return () => ro.disconnect();
   }, [books, images]);
   return (
+    <>
     <div className="unit" ref={ref}>
       <Decor n={index} />
       {rows.map((row, i) => (
@@ -143,8 +144,9 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
           <div className="board" />
         </div>
       ))}
-      {books.some((r) => images.get(r.id)?.url.startsWith('https:')) && <p className="spinecredit muted small">책등 그림: 예스24</p>}
     </div>
+    {books.some((r) => images.get(r.id)?.url.startsWith('https:')) && <p className="spinecredit muted small">책등 그림: 예스24</p>}
+    </>
   );
 }
 
