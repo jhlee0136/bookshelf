@@ -1223,8 +1223,6 @@ li.bookrow .nthumb { background: var(--k-8883); }
 .install ol { flex-basis: 100%; margin: 0; }
 
 /* 문장 카드: 색과 사진을 한 줄에 */
-.dialog.sharecard .seg label.cardphoto { flex: 1; display: flex; flex-direction: row; justify-content: center; align-items: center; margin: 0; min-height: var(--tap-sm); border-radius: 8px; font-size: 13px; cursor: pointer; position: relative; }
-.dialog.sharecard .seg label.cardphoto.on { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px var(--k-0000001f); }
 
 /* 책 등록의 아래 버튼 */
 .addbook .actions .link { margin-right: auto; }
@@ -1284,7 +1282,6 @@ li.bookrow .nthumb { background: var(--k-8883); }
 .picklist { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
 .picklist button { flex: none; text-align: left; padding: 10px var(--space-sm); font-family: var(--serif); font-size: 14.5px; line-height: 1.7; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; white-space: normal; }
 .picklist button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--k-8881); }
-.dialog.sharecard .pickbtn { min-height: var(--tap); font-size: 13px; }
 @media (max-width: 700px) {
   .dialog.sharecard .picklist { flex: 1 1 0; min-height: 0; max-height: none; }
 }
@@ -1690,3 +1687,18 @@ blockquote, .pquote { text-align: justify; }
   .top { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--wall); }
   @media (max-width: 700px) { .top .tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--paper); } }
 }
+
+/* 문장 카드: 크기는 제목 줄에, 배경은 색 동그라미 한 줄로 두어 미리보기를 크게 */
+.cardtop { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.cardtop h2 { margin: 0; min-width: 0; }
+.dialog.sharecard .cardtop .seg { display: flex; width: auto; margin: 0; flex: none; }
+.dialog.sharecard .cardtop .seg > button { flex: none; padding: 0 var(--space-md); }
+.cardopts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.swatches { display: flex; gap: var(--space-sm); }
+.dialog.sharecard .swatch { position: relative; display: grid; place-items: center; width: var(--tap-sm); height: var(--tap-sm); min-height: 0; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; overflow: hidden; }
+.dialog.sharecard .swatch.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+.swatch input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.dialog.sharecard .pickbtn { min-height: var(--tap-sm); margin: 0; }
+
+/* 위쪽·메뉴 버튼은 누를 때 크기를 바꾸지 않는다 (흔들려 보인다) */
+.top button:active, .sections button:active, .seg button:active, .sides button:active { transform: none; opacity: .6; }

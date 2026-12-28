@@ -68,7 +68,16 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
   return createPortal(
     <div className="overlay" onClick={(e) => { stop(e); onClose(); }} onTouchStart={stop} onTouchEnd={stop}>
       <div className="dialog sharecard" onClick={stop} role="dialog" aria-label="문장 카드">
-        <h2>{picking ? '넣을 문장 고르기' : '문장 카드'}</h2>
+        <div className="cardtop">
+          <h2>{picking ? '넣을 문장 고르기' : '문장 카드'}</h2>
+          {!picking && (
+            <div className="seg" role="group" aria-label="카드 크기">
+              {CARD_SIZES.map((s) => (
+                <button key={s.id} type="button" className={size.id === s.id ? 'on' : ''} onClick={() => setSize(s)}>{s.label}</button>
+              ))}
+            </div>
+          )}
+        </div>
         {picking ? (
           <>
             <div className="picklist">
@@ -89,24 +98,24 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
         <div className="cardview">
           {card ? <img src={card.url} alt={`${line.title}의 문장 카드`} /> : <p className="muted">만드는 중…</p>}
         </div>
-        {long && (
-          <button type="button" className="ghost pickbtn" onClick={() => setPicking(true)}>
-            {picked.length ? `${picked.length}문장을 넣었어요. 다시 고르기` : '글이 길어요. 넣을 문장 고르기'}
-          </button>
-        )}
-        <div className="seg" role="group" aria-label="카드 크기">
-          {CARD_SIZES.map((s) => (
-            <button key={s.id} type="button" className={size.id === s.id ? 'on' : ''} onClick={() => setSize(s)}>{s.label}</button>
-          ))}
-        </div>
-        <div className="seg" role="group" aria-label="카드 배경">
-          {CARD_STYLES.map((s) => (
-            <button key={s.id} type="button" className={!photo && style.id === s.id ? 'on' : ''} onClick={() => { setStyle(s); setPhoto(undefined); }}>{s.label}</button>
-          ))}
-          <label className={`cardphoto ${photo ? 'on' : ''}`}>
-            내 사진
-            <input type="file" accept="image/*" onChange={pickPhoto} />
-          </label>
+        <div className="cardopts">
+          <div className="swatches" role="group" aria-label="카드 배경">
+            {CARD_STYLES.map((s) => (
+              <button key={s.id} type="button" className={`swatch ${!photo && style.id === s.id ? 'on' : ''}`} style={{ background: s.bg }} aria-label={s.label} aria-pressed={!photo && style.id === s.id} title={s.label} onClick={() => { setStyle(s); setPhoto(undefined); }} />
+            ))}
+            <label className={`swatch cardphoto ${photo ? 'on' : ''}`} title="내 사진">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.2-2h5.6L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+              <input type="file" accept="image/*" aria-label="내 사진" onChange={pickPhoto} />
+            </label>
+          </div>
+          {long && (
+            <button type="button" className="link pickbtn" onClick={() => setPicking(true)}>
+              {picked.length ? `${picked.length}문장 골랐어요` : '문장 고르기'}
+            </button>
+          )}
         </div>
         {err && <p className="warn" role="alert">{err}</p>}
         <div className="actions">
