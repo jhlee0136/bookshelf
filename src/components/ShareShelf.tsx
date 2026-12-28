@@ -4,10 +4,11 @@ import { useBack } from '../back';
 import { CARD_STYLES, type CardStyle } from '../card';
 import { isDone } from '../lib';
 import { SHELF_RATIOS, drawShelfCard, type ShelfGroup, type ShelfRatio } from '../shelfCard';
+import type { SpineImage } from '../spineImg';
 import { useEscape } from '../useEscape';
 
 /** 지금 보고 있는 책장을 그림으로 만들어 공유한다 */
-export default function ShareShelf({ title, groups, onClose }: { title: string; groups: ShelfGroup[]; onClose: () => void }) {
+export default function ShareShelf({ title, groups, images, onClose }: { title: string; groups: ShelfGroup[]; images: ReadonlyMap<string, SpineImage>; onClose: () => void }) {
   useBack(true, onClose);
   useEscape(onClose);
   const [style, setStyle] = useState<CardStyle>(CARD_STYLES[0]);
@@ -23,6 +24,7 @@ export default function ShareShelf({ title, groups, onClose }: { title: string; 
   const pages = books.reduce((s, r) => s + (isDone(r) ? r.pages ?? 0 : 0), 0);
   const stats = `${books.length}권${pages ? `, ${pages.toLocaleString()}쪽` : ''}`;
   const key = books.map((b) => b.id).join();
+  const spines = books.map((b) => images.get(b.id)?.url ?? '').join(); // images 는 그릴 때마다 새로 만들어지므로 주소로 비교한다
 
   useEffect(() => {
     let live = true;
@@ -30,7 +32,7 @@ export default function ShareShelf({ title, groups, onClose }: { title: string; 
     setCard(null);
     setErr('');
     if (books.length) {
-      drawShelfCard(title, stats, picked, style, ratio)
+      drawShelfCard(title, stats, picked, style, ratio, images)
         .then((blob) => {
           if (!live) return;
           url = URL.createObjectURL(blob);
@@ -42,7 +44,7 @@ export default function ShareShelf({ title, groups, onClose }: { title: string; 
       live = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [title, stats, key, style, ratio]);
+  }, [title, stats, key, spines, style, ratio]);
 
   const canShare = !!card && !!navigator.canShare?.({ files: [card.file] });
   const share = async () => {

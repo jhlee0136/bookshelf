@@ -166,6 +166,7 @@ export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
     : typeof picked === 'number' && years.includes(picked) ? picked
     : years[0];
   const shown = year === 'all' ? items : items.filter((r) => yearOf(r) === year);
+  const images = useShelfSpines(shown); // 공유 그림에도 같은 책등을 쓴다
 
   if (items.length === 0 && readOnly) {
     return <div className="empty"><p>볼 수 있는 책이 아직 없어요.</p></div>;
@@ -209,6 +210,7 @@ export default function Shelf({ items, onOpen, onAdd, readOnly }: Props) {
       )}
       {sharing && (
         <ShareShelf
+          images={images}
           title={year === 'all' ? '지금까지 읽은 책장' : year ? `${year}년에 읽은 책장` : '읽은 책장'}
           groups={group(shown, mode).map((g) => ({ label: g.name && `${g.code === '—' ? '' : `${g.code} `}${g.name}`, books: g.books }))}
           onClose={() => setSharing(false)}

@@ -1,8 +1,37 @@
 // 내 서재 책장을 그림으로 그린다. 문장 카드(card.ts)와 같은 배경색을 쓴다.
-// 책등의 색과 크기는 화면의 책장(spineStyle)과 같고, 책이 적을수록 크게 그린다.
+// 책등 그림이 있으면 그 그림을, 없으면 색 책등을 화면의 책장과 같은 크기 규칙으로 그린다. 책이 적을수록 크게 그린다.
 import type { CardStyle } from './card';
 import { isDone, spineStyle } from './lib';
+import type { SpineImage } from './spineImg';
 import type { Reading } from './types';
+
+// 화면 책장(Shelf.tsx)의 책등 그림 크기와 같게: 색 책등보다 1.35배 높고 비율은 그대로
+interface Photo { img: HTMLImageElement; ratio: number }
+type Size = (b: Reading) => { w: number; h: number; photo?: HTMLImageElement };
+const sizer = (photos: ReadonlyMap<string, Photo>): Size => (b) => {
+  const s = spineStyle(b);
+  const p = photos.get(b.id);
+  if (!p) return { w: s.width, h: s.height };
+  const h = Math.round(s.height * 1.35);
+  return { w: Math.max(14, Math.round(h * p.ratio)), h, photo: p.img };
+};
+
+// 그림을 못 받은 책은 색 책등으로 그린다. crossOrigin 이 있어야 그림을 저장할 수 있다 (예스24는 허용한다)
+function loadPhoto({ url, ratio }: SpineImage) {
+  return new Promise<Photo | null>((ok) => {
+    const img = new Image();
+    const done = (v: Photo | null) => {
+      clearTimeout(t);
+      ok(v);
+    };
+    const t = setTimeout(() => done(null), 8000);
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => done({ img, ratio });
+    img.onerror = () => done(null);
+    img.src = url;
+  });
+}
 
 export interface ShelfGroup {
   label?: string; // 분류별일 때 '800 문학'
@@ -31,7 +60,7 @@ type Line = Part[];
 
 const labelFont = (k: number) => `600 ${Math.max(22, 10 * k)}px ${SERIF}`;
 
-function layout(ctx: CanvasRenderingContext2D, groups: ShelfGroup[], k: number) {
+function layout(ctx: CanvasRenderingContext2D, groups: ShelfGroup[], k: number, size: Size) {
   ctx.font = labelFont(k);
   const lines: Line[] = [[]];
   let used = 0;
@@ -39,7 +68,7 @@ function layout(ctx: CanvasRenderingContext2D, groups: ShelfGroup[], k: number) 
     const name = g.label ? ctx.measureText(g.label).width : 0;
     let part: Part | null = null;
     for (const b of g.books) {
-      const w = spineStyle(b).width * k;
+      const w = size(b).w * k;
       let line = lines[lines.length - 1];
       const lead = part ? GAP * k : line.length ? 14 * k : 0; // 분류 사이는 조금 띄운다
       const need = part ? Math.max(part.width + lead + w, name) - Math.max(part.width, name) : lead + Math.max(w, name);
@@ -64,7 +93,7 @@ function layout(ctx: CanvasRenderingContext2D, groups: ShelfGroup[], k: number) 
 }
 
 const labelHeight = (l: Line, k: number) => (l.some((p) => p.label) ? Math.max(22, 10 * k) * 1.6 : 0);
-const lineHeight = (l: Line, k: number) => labelHeight(l, k) + Math.max(...l.flatMap((p) => p.books.map((b) => spineStyle(b).height))) * k + 16 + 40;
+const lineHeight = (l: Line, k: number, size: Size) => labelHeight(l, k) + Math.max(...l.flatMap((p) => p.books.map((b) => size(b).h))) * k + 16 + 40;
 
 /** 세로쓰기: 한글·한자는 세워서, 영문·숫자는 눕혀서. room 을 넘으면 … 로 줄인다 */
 function vertical(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, size: number, room: number, draw = true) {
@@ -93,11 +122,30 @@ function vertical(ctx: CanvasRenderingContext2D, text: string, cx: number, y: nu
   return total <= room;
 }
 
-function spine(ctx: CanvasRenderingContext2D, r: Reading, x: number, floor: number, k: number) {
+function bookmark(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, k: number) {
+  // 읽는 중인 책의 책갈피
+  const rx = x + w - 13 * k;
+  ctx.beginPath();
+  ctx.moveTo(rx, y);
+  ctx.lineTo(rx + 6 * k, y);
+  ctx.lineTo(rx + 6 * k, y + 20 * k);
+  ctx.lineTo(rx + 3 * k, y + 15.6 * k);
+  ctx.lineTo(rx, y + 20 * k);
+  ctx.fillStyle = '#8f2f38';
+  ctx.fill();
+}
+
+function spine(ctx: CanvasRenderingContext2D, r: Reading, x: number, floor: number, k: number, size_: Size) {
   const s = spineStyle(r);
-  const w = s.width * k;
-  const h = s.height * k;
+  const box = size_(r);
+  const w = box.w * k;
+  const h = box.h * k;
   const y = floor - h;
+  if (box.photo) {
+    ctx.drawImage(box.photo, x, y, w, h);
+    if (!isDone(r)) bookmark(ctx, x, y, w, k);
+    return;
+  }
   const fill = (style: string | CanvasGradient, fx: number, fy: number, fw: number, fh: number) => {
     ctx.fillStyle = style;
     ctx.fillRect(fx, fy, fw, fh);
@@ -188,21 +236,17 @@ function spine(ctx: CanvasRenderingContext2D, r: Reading, x: number, floor: numb
   ctx.font = `700 ${size}px ${SERIF}`;
   vertical(ctx, r.title, x + w / 2, top, size, room);
 
-  if (!isDone(r)) {
-    // 읽는 중인 책의 책갈피
-    const rx = x + w - 13 * k;
-    ctx.beginPath();
-    ctx.moveTo(rx, y);
-    ctx.lineTo(rx + 6 * k, y);
-    ctx.lineTo(rx + 6 * k, y + 20 * k);
-    ctx.lineTo(rx + 3 * k, y + 15.6 * k);
-    ctx.lineTo(rx, y + 20 * k);
-    ctx.fillStyle = '#8f2f38';
-    ctx.fill();
-  }
+  if (!isDone(r)) bookmark(ctx, x, y, w, k);
 }
 
-export async function drawShelfCard(title: string, stats: string, groups: ShelfGroup[], style: CardStyle, ratio: ShelfRatio): Promise<Blob> {
+export async function drawShelfCard(title: string, stats: string, groups: ShelfGroup[], style: CardStyle, ratio: ShelfRatio, images: ReadonlyMap<string, SpineImage>): Promise<Blob> {
+  const photos = new Map<string, Photo>();
+  await Promise.all(groups.flatMap((g) => g.books).map(async (b) => {
+    const found = images.get(b.id);
+    const photo = found && (await loadPhoto(found));
+    if (photo) photos.set(b.id, photo);
+  }));
+  const size = sizer(photos);
   const used = `${title}${stats}읽은 책장외권⋮${groups.map((g) => (g.label ?? '') + g.books.map((b) => b.title + b.author).join('')).join('')}`;
   await Promise.all([400, 600, 700].map((w) => document.fonts.load(`${w} 40px ${SERIF}`, used))).catch(() => {});
 
@@ -216,19 +260,19 @@ export async function drawShelfCard(title: string, stats: string, groups: ShelfG
   // 다 들어가는 가장 큰 배율을 고른다
   const room = ratio.h - ratio.top - ratio.bottom - HEAD - FOOT;
   let k = 3.6;
-  let lines = layout(ctx, groups, k);
-  const total = () => lines.reduce((s, l) => s + lineHeight(l, k), 0);
+  let lines = layout(ctx, groups, k, size);
+  const total = () => lines.reduce((s, l) => s + lineHeight(l, k, size), 0);
   while (total() > room && k > 0.8) {
     k -= 0.05;
-    lines = layout(ctx, groups, k);
+    lines = layout(ctx, groups, k, size);
   }
   // 조금만 줄여서 한 줄에 다 꽂히면 두 줄로 나누지 않는다
   if (groups.length === 1 && lines.length > 1) {
     const list = groups[0].books;
-    const one = (ROOM - 1) / list.reduce((n, b, i) => n + spineStyle(b).width + (i ? GAP : 0), 0);
+    const one = (ROOM - 1) / list.reduce((n, b, i) => n + size(b).w + (i ? GAP : 0), 0);
     if (one >= k * 0.75) {
       k = one;
-      lines = layout(ctx, groups, k);
+      lines = layout(ctx, groups, k, size);
     }
   }
   // 가장 작게 해도 넘치면 뒤의 선반을 빼고 권수를 적는다
@@ -249,14 +293,14 @@ export async function drawShelfCard(title: string, stats: string, groups: ShelfG
   y += HEAD;
 
   for (const l of lines) {
-    const h = lineHeight(l, k);
+    const h = lineHeight(l, k, size);
     const floor = y + h - 16 - 40;
     let x = PAD + 12;
     for (const p of l) {
       let bx = x;
       for (const b of p.books) {
-        spine(ctx, b, bx, floor, k);
-        bx += (spineStyle(b).width + GAP) * k;
+        spine(ctx, b, bx, floor, k, size);
+        bx += (size(b).w + GAP) * k;
       }
       let w = p.width;
       if (p.label) {
@@ -279,6 +323,10 @@ export async function drawShelfCard(title: string, stats: string, groups: ShelfG
   ctx.fillStyle = style.sub;
   ctx.font = `400 28px ${SERIF}`;
   ctx.fillText(`${left ? `외 ${left}권  ` : ''}읽은 책장`, W - PAD, y + 40);
+  if (photos.size) {
+    ctx.textAlign = 'left';
+    ctx.fillText('책등 그림: 예스24', PAD, y + 40);
+  }
 
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('shelf card'))), 'image/png'));
 }
