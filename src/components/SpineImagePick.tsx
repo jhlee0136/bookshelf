@@ -31,7 +31,6 @@ export default function SpineImagePick({ reading: r }: { reading: Reading }) {
           }}
         />
         {error && <p className="pubhint" role="alert">{error}</p>}
-        <p className="muted">책장에는 예스24의 책등이 자동으로 꽂혀요. 없거나 다르면 직접 넣을 수 있고, 넣은 그림은 이 기기에만 저장돼요.</p>
       </dd>
     </div>
   );
