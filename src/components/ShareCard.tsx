@@ -97,6 +97,11 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
           <>
         <div className="cardview">
           {card ? <img src={card.url} alt={`${line.title}의 문장 카드`} /> : <p className="muted">만드는 중…</p>}
+          {long && (
+            <button type="button" className="pickbtn" onClick={() => setPicking(true)}>
+              {picked.length ? `${picked.length}문장 골랐어요` : '문장 고르기'}
+            </button>
+          )}
         </div>
         <div className="cardopts">
           <div className="swatches" role="group" aria-label="카드 배경">
@@ -111,11 +116,6 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
               <input type="file" accept="image/*" aria-label="내 사진" onChange={pickPhoto} />
             </label>
           </div>
-          {long && (
-            <button type="button" className="link pickbtn" onClick={() => setPicking(true)}>
-              {picked.length ? `${picked.length}문장 골랐어요` : '문장 고르기'}
-            </button>
-          )}
         </div>
         {err && <p className="warn" role="alert">{err}</p>}
         <div className="actions">

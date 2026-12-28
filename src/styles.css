@@ -264,12 +264,6 @@ select { font: inherit; width: 100%; border: 1px solid var(--line); border-radiu
 .spine[data-v='1'], .spine[data-v='3'], .spine[data-v='4'], .spine[data-v='6'], .spine[data-v='7'] { padding-top: 28px; }
 .spine.photo { background-size: 100% 100%; background-repeat: no-repeat; padding: 0; }
 .spine.photo::before, .spine.photo::after { display: none; }
-.facts .spinefact { flex-direction: column; align-items: stretch; }
-.facts .spinefact dd { text-align: left; }
-.spinepick { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
-.spinepick-row { display: flex; align-items: center; gap: var(--space-sm); }
-.spinepick img { height: 48px; width: auto; }
-.spinepick p { margin: 0; }
 .quoteremind { display: flex; flex-direction: column; gap: var(--space-xs); }
 .quoteremind p { margin: 0; }
 .quoteremind-time { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-sm); }
@@ -867,10 +861,10 @@ section.today h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-
 .page.right.writing .qadd textarea.ruled, .page.right:has(.qadd textarea:focus) .qadd textarea.ruled { flex: 1; min-height: 0; }
 /* 입력칸 글자도 본문 글귀(0.8em)와 같은 크기.
    아이폰은 입력칸 글자가 16px 보다 작으면 화면을 확대하므로, 아이폰에서는 안내 문구만 줄이고 입력하는 글자는 16px 로 둔다. */
-.qadd textarea.ruled::placeholder { font-size: .8em; }
+.qadd textarea.ruled::placeholder, .memo textarea.ruled::placeholder { font-size: .8em; }
 @supports not (-webkit-touch-callout: none) {
-  .qadd textarea.ruled { font-size: .8em; }
-  .qadd textarea.ruled::placeholder { font-size: 1em; }
+  .qadd textarea.ruled, .page .memo textarea.ruled { font-size: .8em; }
+  .qadd textarea.ruled::placeholder, .memo textarea.ruled::placeholder { font-size: 1em; }
 }
 
 /* ---------- 넘침 방지 ----------
@@ -1356,7 +1350,7 @@ main > .today + .install { margin-top: 18px; }
 .page.right.noquotes .qadd textarea.ruled { flex: 1; min-height: 0; }
 .page.right.viewing .qadd { display: none; }
 /* 감상 칸은 별점 같은 책 정보 글씨와 같은 크기로. 글꼴은 그대로 */
-.memo textarea.ruled, .review { font-size: .9em; }
+.review { font-size: .9em; }
 .page.right.noquotes .turner { order: 1; margin-bottom: 0; } /* 화살표는 문장 쪽과 같이 아래쪽에 */
 
 /* 화면 읽기 프로그램에는 읽히고 눈에는 보이지 않게 */
@@ -1693,12 +1687,20 @@ blockquote, .pquote { text-align: justify; }
 .cardtop h2 { margin: 0; min-width: 0; }
 .dialog.sharecard .cardtop .seg { display: flex; width: auto; margin: 0; flex: none; }
 .dialog.sharecard .cardtop .seg > button { flex: none; padding: 0 var(--space-md); }
-.cardopts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.cardopts { display: flex; align-items: center; justify-content: center; }
 .swatches { display: flex; gap: var(--space-sm); }
 .dialog.sharecard .swatch { position: relative; display: grid; place-items: center; width: var(--tap-sm); height: var(--tap-sm); min-height: 0; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; overflow: hidden; }
 .dialog.sharecard .swatch.on { outline: 2px solid var(--accent); outline-offset: 2px; }
 .swatch input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.dialog.sharecard .pickbtn { min-height: var(--tap-sm); margin: 0; }
+.sharecard .cardview { position: relative; }
+.dialog.sharecard .pickbtn { position: absolute; bottom: var(--space-sm); left: 50%; transform: translateX(-50%); min-height: var(--tap-sm); margin: 0; padding: 0 var(--space-md); border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px var(--k-0000002e); }
+.dialog.sharecard .pickbtn:active { opacity: .6; }
 
 /* 위쪽·메뉴 버튼은 누를 때 크기를 바꾸지 않는다 (흔들려 보인다) */
 .top button:active, .sections button:active, .seg button:active, .sides button:active { transform: none; opacity: .6; }
+
+/* 책 정보 쪽: 감상 칸 6줄이 들어가도록 위쪽 줄들을 촘촘하게 */
+.page:has(.memo) { gap: var(--space-2xs); padding-top: calc(var(--w) * .05); padding-bottom: calc(var(--w) * .04); }
+.page:has(.memo) .facts > div { padding-block: .1em; }
+.page:has(.memo) .facts :is(.vispick button, input, select, .stars button) { min-height: 30px; }
+.page:has(.memo) .memo { gap: var(--space-2xs); }
