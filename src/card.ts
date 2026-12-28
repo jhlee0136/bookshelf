@@ -1,5 +1,5 @@
-// 문장 하나를 그림(1080×1920, 인스타그램 스토리 9:16)으로 그린다.
-// 스토리는 위아래 약 250px 를 이름·답장 칸이 덮으므로 글자는 그 안쪽에 둔다
+// 문장 하나를 그림으로 그린다. 크기는 인스타그램 스토리(9:16)와 휴대폰 배경화면(9:19.5) 두 가지.
+// 스토리는 위아래 약 250px 를 이름·답장 칸이, 배경화면은 위쪽을 시계가 덮으므로 글자는 그 안쪽에 둔다
 
 export interface CardLine {
   text: string;
@@ -20,7 +20,12 @@ export type CardStyle = (typeof CARD_STYLES)[number];
 const ON_PHOTO = { bg: '#000', ink: '#ffffff', sub: '#ffffffd0', accent: '#ffffff' };
 
 const W = 1080;
-const H = 1920;
+export const CARD_SIZES = [
+  // h: 그림 높이, top·room: 문장이 놓이는 자리, shift: 제목 줄을 내리는 만큼
+  { id: 'story', label: '스토리', h: 1920, top: 520, room: 840, shift: 0 },
+  { id: 'wall', label: '배경화면', h: 2340, top: 780, room: 920, shift: 340 },
+] as const;
+export type CardSize = (typeof CARD_SIZES)[number];
 const PAD = 110;
 const SERIF = '"Noto Serif KR", serif';
 
@@ -79,7 +84,8 @@ function clip(ctx: CanvasRenderingContext2D, s: string, max: number) {
   return `${t}…`;
 }
 
-export async function drawCard(q: CardLine, picked: CardStyle, photo?: HTMLImageElement): Promise<Blob> {
+export async function drawCard(q: CardLine, picked: CardStyle, photo?: HTMLImageElement, shape: CardSize = CARD_SIZES[0]): Promise<Blob> {
+  const { h: H, top, room, shift } = shape;
   const style = photo ? ON_PHOTO : picked;
   const author = [q.author.split(',')[0], q.page ? `${q.page}쪽` : ''].filter(Boolean).join(', ');
   // 한글 글꼴은 쓰는 글자만 내려받으므로, 그리기 전에 필요한 글자를 알려 준다
@@ -90,8 +96,6 @@ export async function drawCard(q: CardLine, picked: CardStyle, photo?: HTMLImage
   const ctx = canvas.getContext('2d')!;
 
   // 긴 문장은 글자를 줄여서 맞추고, 가장 작게 해도 넘치면 자르지 않고 그림을 아래로 늘린다
-  const top = 520;
-  const room = 840;
   let size = 64;
   let wrapped: ReturnType<typeof wrap>;
   for (; ; size -= 2) {
@@ -120,14 +124,14 @@ export async function drawCard(q: CardLine, picked: CardStyle, photo?: HTMLImage
 
   ctx.fillStyle = style.accent;
   ctx.font = `600 190px ${SERIF}`;
-  ctx.fillText('“', PAD - 10, 480);
+  ctx.fillText('“', PAD - 10, top - 40);
 
   ctx.font = `400 ${size}px ${SERIF}`;
   ctx.fillStyle = style.ink;
   const y0 = top + (room + extra - lines.length * lh) / 2;
   lines.forEach((l, i) => (ends.has(i) ? ctx.fillText(l, PAD, y0 + i * lh + size) : justified(ctx, l, PAD, y0 + i * lh + size, W - PAD * 2)));
 
-  ctx.translate(0, extra); // 아래쪽 제목·지은이는 늘어난 만큼 내려 그린다
+  ctx.translate(0, extra + shift); // 아래쪽 제목·지은이는 늘어난 만큼 내려 그린다
   ctx.fillStyle = style.accent;
   ctx.fillRect(PAD, 1440, 70, 4);
   ctx.fillStyle = style.ink;
@@ -138,7 +142,7 @@ export async function drawCard(q: CardLine, picked: CardStyle, photo?: HTMLImage
   ctx.fillText(clip(ctx, author, W - PAD * 2 - 180), PAD, 1572);
   ctx.textAlign = 'right';
   ctx.font = `400 26px ${SERIF}`;
-  ctx.fillText('읽은 책장', W - PAD, H - 270);
+  ctx.fillText('읽은 책장', W - PAD, H - 270 - shift);
 
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('card'))), 'image/png'));
 }

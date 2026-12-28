@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBack } from '../back';
-import { CARD_STYLES, drawCard, joinPicked, sentences, type CardLine, type CardStyle } from '../card';
+import { CARD_SIZES, CARD_STYLES, drawCard, joinPicked, sentences, type CardLine, type CardSize, type CardStyle } from '../card';
 
 export default function ShareCard({ line, onClose }: { line: CardLine; onClose: () => void }) {
   useBack(true, onClose);
@@ -13,6 +13,7 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
   const text = picked.length ? joinPicked(parts, picked) : line.text;
   const toggle = (n: number) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
   const [style, setStyle] = useState<CardStyle>(CARD_STYLES[0]);
+  const [size, setSize] = useState<CardSize>(CARD_SIZES[0]);
   // 공유 창은 누른 즉시 열어야 해서(아이폰) 그림을 미리 만들어 둔다
   const [card, setCard] = useState<{ file: File; url: string } | null>(null);
   const [err, setErr] = useState('');
@@ -40,7 +41,7 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
     let live = true;
     let url = '';
     setCard(null);
-    drawCard({ ...line, text }, style, photo)
+    drawCard({ ...line, text }, style, photo, size)
       .then((blob) => {
         if (!live) return;
         url = URL.createObjectURL(blob);
@@ -51,7 +52,7 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
       live = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [text, line.title, line.author, line.page, style, photo]);
+  }, [text, line.title, line.author, line.page, style, photo, size]);
 
   const canShare = !!card && !!navigator.canShare?.({ files: [card.file] });
   const share = async () => {
@@ -93,6 +94,11 @@ export default function ShareCard({ line, onClose }: { line: CardLine; onClose: 
             {picked.length ? `${picked.length}문장을 넣었어요. 다시 고르기` : '글이 길어요. 넣을 문장 고르기'}
           </button>
         )}
+        <div className="seg" role="group" aria-label="카드 크기">
+          {CARD_SIZES.map((s) => (
+            <button key={s.id} type="button" className={size.id === s.id ? 'on' : ''} onClick={() => setSize(s)}>{s.label}</button>
+          ))}
+        </div>
         <div className="seg" role="group" aria-label="카드 배경">
           {CARD_STYLES.map((s) => (
             <button key={s.id} type="button" className={!photo && style.id === s.id ? 'on' : ''} onClick={() => { setStyle(s); setPhoto(undefined); }}>{s.label}</button>
