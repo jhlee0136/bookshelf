@@ -37,21 +37,30 @@ export const sentences = (text: string) =>
 export const joinPicked = (all: string[], picked: number[]) =>
   [...picked].sort((a, b) => a - b).map((n, i, list) => (i > 0 && n !== list[i - 1] + 1 ? `… ${all[n]}` : all[n])).join(' ');
 
-/** 폭에 맞게 줄을 나눈다. 되도록 띄어쓰기에서 끊고, 한 낱말이 너무 길면 글자에서 끊는다 */
+/** 폭에 맞게 줄을 나눈다. 양쪽 정렬에서 띄어쓰기가 벌어지지 않게 한글은 글자에서 끊고,
+    영문 낱말·숫자는 붙여 두며, 문장 부호는 줄 맨 앞(여는 부호는 맨 끝)에 오지 않게 한다 */
+const UNIT = /\s+|["'‘“([{<《〈「『]*(?:[A-Za-z0-9]+(?:[.,'’-][A-Za-z0-9]+)*|[^\s])[.,!?…:;"'’”)\]}>》〉」』%~]*/g;
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const lines: string[] = [];
   const ends = new Set<number>(); // 문단의 마지막 줄 (양쪽으로 벌리지 않는다)
   for (const para of text.split('\n')) {
     let line = '';
-    for (const word of para.split(/\s+/).filter(Boolean)) {
-      const next = line ? `${line} ${word}` : word;
+    let space = '';
+    for (const unit of para.trim().match(UNIT) ?? []) {
+      if (/^\s/.test(unit)) {
+        space = ' ';
+        continue;
+      }
+      const next = line ? line + space + unit : unit;
+      space = '';
       if (ctx.measureText(next).width <= max) {
         line = next;
         continue;
       }
       if (line) lines.push(line);
       line = '';
-      for (const ch of word) {
+      // 한 덩어리가 한 줄보다 길면 글자에서 끊는다
+      for (const ch of unit) {
         if (line && ctx.measureText(line + ch).width > max) {
           lines.push(line);
           line = '';

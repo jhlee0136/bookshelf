@@ -1366,6 +1366,8 @@ h1, h2, h3, .exh { text-wrap: balance; }
 p, .freview, .fquote, blockquote { text-wrap: pretty; }
 /* 옮겨 적은 문장은 양쪽 끝을 맞춘다 */
 blockquote, .pquote { text-align: justify; }
+/* 한국어 책처럼 낱말 중간에서도 줄을 바꾼다. 낱말을 통째로 넘기면 양쪽 정렬에서 띄어쓰기가 크게 벌어진다 */
+blockquote, .pquote, .tcard blockquote, .qcard blockquote, .lpage blockquote { word-break: normal; line-break: strict; }
 /* 숫자가 바뀌어도 폭이 흔들리지 않게 */
 .qacts, .stat, .charcount, .turner, .fbtn b, .progress { font-variant-numeric: tabular-nums; }
 
