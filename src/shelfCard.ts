@@ -323,10 +323,6 @@ export async function drawShelfCard(title: string, stats: string, groups: ShelfG
   ctx.fillStyle = style.sub;
   ctx.font = `400 28px ${SERIF}`;
   ctx.fillText(`${left ? `외 ${left}권  ` : ''}읽은 책장`, W - PAD, y + 40);
-  if (photos.size) {
-    ctx.textAlign = 'left';
-    ctx.fillText('책등 그림: 예스24', PAD, y + 40);
-  }
 
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('shelf card'))), 'image/png'));
 }

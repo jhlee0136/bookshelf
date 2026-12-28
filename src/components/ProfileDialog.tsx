@@ -171,7 +171,14 @@ export default function ProfileDialog({ profile, first, onSave, onClose, onSignO
           <button type="button" className="link" onClick={onClose}>{first ? '나중에' : '취소'}</button>
           <button type="submit" className="primary" disabled={!canSave}>{busy ? '저장 중…' : '저장'}</button>
         </div>
-        {!first && <p className="credit">도서 정보·표지 제공: 카카오 도서 검색, 국립중앙도서관</p>}
+        {!first && (
+          <p className="credit">
+            정보 출처<br />
+            책 정보·표지: 카카오 도서 검색, 국립중앙도서관<br />
+            도서관·추천: 도서관 정보나루<br />
+            책등 그림: 예스24
+          </p>
+        )}
         <button type="button" className="link privacylink" onClick={() => setPrivacy(true)}>개인정보 처리방침</button>
         {privacy && <Privacy onClose={() => setPrivacy(false)} />}
       </form>
