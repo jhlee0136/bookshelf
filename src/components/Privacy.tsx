@@ -43,6 +43,7 @@ export default function Privacy({ onClose }: { onClose: () => void }) {
           <li>GitHub: 웹사이트 운영</li>
           <li>Google: 로그인, 글꼴 제공</li>
           <li>카카오, 국립중앙도서관: 책을 찾을 때 검색어와 책 번호만 보냅니다.</li>
+          <li>예스24: 책장에 책등 그림을 꽂을 때 책 번호를 보냅니다. 그림은 예스24에서 바로 받으므로 접속 주소(IP)가 예스24에 전달됩니다.</li>
           <li>jsDelivr: 글꼴과 글자 인식에 필요한 파일 제공</li>
           <li>Apple, Google 등의 알림 서버: 휴대폰 알림을 켠 경우, 알림 문구를 암호화해 전달합니다.</li>
         </ul>
