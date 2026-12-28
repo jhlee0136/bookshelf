@@ -145,7 +145,6 @@ function ShelfUnit({ books, index, onOpen }: { books: Reading[]; index: number; 
         </div>
       ))}
     </div>
-    {books.some((r) => images.get(r.id)?.url.startsWith('https:')) && <p className="spinecredit muted small">책등 그림: 예스24</p>}
     </>
   );
 }
