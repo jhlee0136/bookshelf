@@ -76,7 +76,7 @@
 /* ---------- 독서등 ---------- */
 /* 초록 유리 갓 은행원 램프가 첫 번째 선반 오른쪽 끝에 서서 책 쪽으로 불을 비춘다 */
 [data-theme='night'] .shelves .year:first-child .unit::before, [data-theme='night'] .lshelf::before {
-  content: ''; position: absolute; right: 6px; bottom: 7px; width: 96px; height: 124px; z-index: 3;
+  content: ''; position: absolute; right: 6px; bottom: 7px; width: 96px; height: 117px; z-index: 3;
   background: url('./lamp.svg') center bottom / contain no-repeat;
   pointer-events: none;
 }
