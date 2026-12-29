@@ -81,6 +81,11 @@
   pointer-events: none;
 }
 [data-theme='night'] .shelves .year:first-child .unit { --pad-r-last: 110px; }
+/* 넓은 화면에서는 첫 선반의 소품을 램프 왼쪽으로 옮긴다 (휴대폰에서는 소품을 숨긴다) */
+@media (min-width: 721px) {
+  [data-theme='night'] .shelves .year:first-child .unit { --pad-r-last: 210px; }
+  [data-theme='night'] .shelves .year:first-child .unit .decor { right: 116px; }
+}
 /* 갓 아래에서 퍼지는 빛. 책 위에도 얹히지만 누르기는 막지 않는다 */
 [data-theme='night'] .unit::after, [data-theme='night'] .lshelf::after {
   content: ''; position: absolute; inset: 0 0 7px; z-index: 2; pointer-events: none;
