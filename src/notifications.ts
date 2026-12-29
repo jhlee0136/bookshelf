@@ -36,6 +36,9 @@ export function notiText(n: Noti): string {
     reading_comment: `${who}이 내 책에 댓글을 달았어요.`,
     quote_like: `${who}이 내 문장을 좋아해요.`,
     quote_comment: `${who}이 내 문장에 댓글을 달았어요.`,
+    cheer_curious: `${who}이 내 책이 궁금하대요.`,
+    cheer_support: `${who}이 내 독서를 응원해요.`,
+    cheer_congrats: `${who}이 완독을 축하해요.`,
   };
   return text[n.type] ?? '새 소식이 있어요.';
 }

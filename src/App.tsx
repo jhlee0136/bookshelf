@@ -13,6 +13,7 @@ import { pendingInvite } from './invite';
 import Landing from './components/Landing';
 import TabIcon from './components/TabIcon';
 import Today from './components/Today';
+import FriendsReading from './components/FriendsReading';
 import ThemeToggle from './components/ThemeToggle';
 import Notifications from './components/Notifications';
 import NextMeetingCard from './components/NextMeetingCard';
@@ -269,6 +270,16 @@ function Main({ me }: { me: Me | null }) {
             onOpen={openMine}
             onAdd={() => setAdding({})}
             onShelf={() => openShelf('books')}
+            onPerson={(o) => {
+              go('explore');
+              setViewing(o.id);
+              setViewingPerson(o);
+            }}
+          />
+        )}
+        {tab === 'today' && !loading && social && me && (
+          <FriendsReading
+            myId={me.id}
             onPerson={(o) => {
               go('explore');
               setViewing(o.id);

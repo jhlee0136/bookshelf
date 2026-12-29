@@ -3,6 +3,8 @@ import { accentOf, inkOn, tintOf } from './tint';
 
 // ---------- 날짜 ----------
 export const todayStr = () => toStr(new Date());
+/** 오늘부터 n일 전 날짜 */
+export const daysAgoStr = (n: number) => toStr(new Date(Date.now() - n * 86400_000));
 
 export function toStr(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, '0');
