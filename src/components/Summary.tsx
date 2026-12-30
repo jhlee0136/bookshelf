@@ -28,11 +28,12 @@ export default function Summary({ items, onOpen, uid, searchButton }: Props) {
         <h2>
           {done.length > 0 ? <>올해 {done.length}권을 읽었어요.</> : <>올해의 첫 책을 기다리고 있어요.</>}
         </h2>
+        {/* 마디마다 묶어 두어, 화면이 좁으면 마디 사이에서 줄이 바뀐다 */}
         {done.length > 0 && (
           <p className="sumline">
-            {pages > 0 && <>{pages.toLocaleString()}쪽을 읽었고, </>}
-            문장 {quotes}개를 수집했습니다.
-            {rated.length > 0 && <> 별점은 평균 {avg}점입니다.</>}
+            {pages > 0 && <><span>{pages.toLocaleString()}쪽을 읽었고,</span> </>}
+            <span>문장 {quotes}개를 수집했습니다.</span>
+            {rated.length > 0 && <> <span>별점은 평균 {avg}점입니다.</span></>}
           </p>
         )}
       </div>

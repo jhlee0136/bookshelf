@@ -511,7 +511,9 @@ input, textarea, select { border-radius: var(--radius); background-color: var(--
 
 /* 올해 요약: 칸 나눈 통계 대신 한두 문장 */
 .hello h2 { font-weight: 400; margin-bottom: 14px; }
-.sumline { margin: 0; font-family: var(--serif); font-size: 16px; line-height: 1.9; color: var(--muted); max-width: 30em; }
+.sumline { margin: 0; font-family: var(--serif); font-size: 16px; line-height: 1.9; color: var(--muted); max-width: 30em; word-break: keep-all; }
+.sumline span { display: inline-block; }
+.hello h2 { word-break: keep-all; }
 .nowh { margin: 0 0 var(--space-sm); font-family: var(--serif); font-weight: 600; font-size: 15px; }
 .nowcard .ninfo em { font-style: normal; color: var(--muted); }
 
